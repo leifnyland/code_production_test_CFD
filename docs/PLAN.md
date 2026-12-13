@@ -181,7 +181,7 @@ Files: `optimize/area_rule.py`, `optimize/sweep.py`, `tests/test_optimize.py`
 - Tests: optimiser on body-only problem converges toward Sears-Haack drag (within 10%);
   constraints honoured.
 
-### T13 [ ] interop: exporters (H)
+### T13 [x] interop: exporters (H)
 Files: `interop/openvsp.py`, `interop/su2.py`, `interop/cart3d.py`, `interop/stl.py`,
 `interop/jsbsim.py`, tests.
 - OpenVSP: generate a Python script using the `openvsp` API, **model in mm**, fuselage from
@@ -217,3 +217,6 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
 - T4: parasite @ SL M0.95 = 297 N (body 139, wing 100, fin 22, excr 13, base 23). Base Cp const −0.29 (TODO Mach fit); skid/pitot via misc_drag_area.
 - T12: axisym Euler, cone M2 Cp err <0.2% vs Taylor–Maccoll, ~2 s. Forebody-only grid (no base/wake).
 - T11: 58.8 mm inlet @ M1 SL, 0.65 kg/s: MFR 0.575, additive drag 66 N (no cowl-suction credit → pessimistic; T7 should apply lip-suction factor). Ideal capture dia 45–48 mm (pessimistic flow) / ~54 mm at cycle-model flow.
+- Baseline config: nose changed to open pitot lip (r0=0.030) — pointed nose + nose inlet was inconsistent.
+- T13: exporters compile/parse but OpenVSP API names, SU2 axisym options, JSBSim layout are
+  unverified against the real tools (not installed) — verify before relying on them.
