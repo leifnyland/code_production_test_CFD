@@ -1,0 +1,108 @@
+# Baseline Mach-1 RC jet. Lengths m, areas m^2, masses kg, angles degrees.
+# x aft from nose tip, y starboard, z up.
+[aircraft]
+name = "baseline"
+engine = "P350-PRO-S"
+ref_area = 0.292      # wing planform, m^2
+ref_length = 0.467    # wing MAC, m
+
+[body]
+length = 2.4
+# tangent ogive nose to x = 0.6 m (r = 0.075), cylinder to 1.7 m, linear taper to r = 0.036
+x_over_l = [0.0, 0.020833, 0.041667, 0.083333, 0.125, 0.166667, 0.208333, 0.25, 0.708333, 0.833333, 0.916667, 1.0]
+radius = [0.0, 0.01214, 0.02317, 0.04196, 0.05647, 0.06678, 0.07295, 0.075, 0.075, 0.05829, 0.04714, 0.036]
+
+[wings.wing]
+x_apex = 1.55
+y_root = 0.0
+z = 0.0
+root_chord = 0.70
+tip_chord = 0.02
+semi_span = 0.41
+le_sweep_deg = 60.0
+t_c_root = 0.045
+t_c_tip = 0.045
+airfoil = "biconvex"
+vertical = false
+
+[wings.fin]
+x_apex = 1.95
+y_root = 0.0
+z = 0.0
+root_chord = 0.40
+tip_chord = 0.08
+semi_span = 0.25
+le_sweep_deg = 55.0
+t_c_root = 0.05
+t_c_tip = 0.05
+airfoil = "biconvex"
+vertical = true
+
+[flow_through]
+inlet_x = 0.0
+inlet_area = 2.713e-3
+exit_x = 2.4
+exit_area = 2.820e-3
+
+[[mass_items]]
+name = "engine"
+mass_kg = 2.89
+x = 1.9
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "fuel"
+mass_kg = 5.0
+x = 1.2
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "structure"
+mass_kg = 8.0
+x = 1.3
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "avionics_servos"
+mass_kg = 2.0
+x = 0.8
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "battery"
+mass_kg = 1.0
+x = 0.7
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "landing_skid"
+mass_kg = 0.8
+x = 1.4
+y = 0.0
+z = -0.05
+
+[[mass_items]]
+name = "fuel_system"
+mass_kg = 0.8
+x = 1.6
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "inlet_duct"
+mass_kg = 0.8
+x = 1.0
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "misc"
+mass_kg = 0.7
+x = 1.2
+y = 0.0
+z = 0.0

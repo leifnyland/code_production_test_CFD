@@ -12,7 +12,7 @@ skin friction ≈230 N, Sears-Haack floor ≈39 N.
 ---------------------------------------------------------------------------------------
 ## Wave 1 (no internal deps)
 
-### T1 [ ] core: constants, units, atmosphere (H)
+### T1 [x] core: constants, units, atmosphere (H)
 Files: `core/constants.py`, `core/units.py`, `core/atmosphere.py`, `tests/test_atmosphere.py`
 - constants: GAMMA=1.4, R_AIR=287.05287, G0=9.80665, CP_AIR, MASS_LIMIT_KG=25.0,
   SUTHERLAND constants, P0/T0/RHO0 (ISA SL).
@@ -24,7 +24,7 @@ Files: `core/constants.py`, `core/units.py`, `core/atmosphere.py`, `tests/test_a
 - Tests vs ISA table: SL (288.15 K, 101325 Pa, 1.225), 5 km, 11 km, 15 km;
   q at M1 SL = 70.9 kPa ±0.1%.
 
-### T2 [ ] core: gas dynamics (H)
+### T2 [x] core: gas dynamics (H)
 Files: `core/gasdynamics.py`, `tests/test_gasdynamics.py`
 - isentropic ratios T/T0, p/p0, rho/rho0, A/A* and inverse `mach_from_area_ratio(ar, supersonic)`.
 - normal shock: M2, p2/p1, T2/T1, rho2/rho1, p02/p01.
@@ -36,7 +36,7 @@ Files: `core/gasdynamics.py`, `tests/test_gasdynamics.py`
 - Tests vs NACA 1135 values (e.g. M=2 normal shock M2=0.5774, p02/p01=0.7209;
   M=2 θ=10° weak β=39.31°; nu(2)=26.38°; 10° cone at M=2: shock ≈31.2°, Cp_surface≈0.105).
 
-### T3 [ ] propulsion: engine database + thrust model (H)
+### T3 [x] propulsion: engine database + thrust model (H)
 Files: `propulsion/engine.py`, `propulsion/data.py`, `tests/test_engine.py`
 - `EngineSpec` frozen dataclass: name, mass_flow_kg_s, exhaust_velocity_m_s, diameter_m,
   tailpipe_diameter_m, mass_kg, price_eur, fuel_flow_kg_s, source note.
@@ -53,7 +53,7 @@ Files: `propulsion/engine.py`, `propulsion/data.py`, `tests/test_engine.py`
 - Tests: static thrust = mdot·Ve (P350 ≈361 N); pessimistic P350 @ M1 SL ≈140 N (±10%);
   ram ≥ pessimistic; thrust decreases with altitude.
 
-### T5 [ ] geometry: components, config loader, wetted area, volumes (S)
+### T5 [x] geometry: components, config loader, wetted area, volumes (S)
 Files: `geometry/body.py`, `geometry/wing.py`, `geometry/aircraft.py`, `geometry/airfoil.py`,
 `configs/baseline.toml`, `tests/test_geometry.py`
 - `Body`: length, radius control points (x/L, r) → PCHIP `radius(x)`; optional
@@ -116,7 +116,7 @@ Files: `aero/friction.py`, `tests/test_friction.py`
 - Tests: Cf at Re=1e7 M=0 ≈ 0.00296; FF body f=16 ≈1.05; baseline at M=0.95 SL
   plausible 120–350 N.
 
-### T8 [ ] mass: mass model, CG, inertia (H)
+### T8 [x] mass: mass model, CG, inertia (H)
 Files: `mass/model.py`, `tests/test_mass.py`
 - `MassModel` from aircraft.mass_items + engine mass; total mass, CG (x,y,z), inertia about
   CG (point masses + optional distributed body/wing structure), `with_fuel_fraction(f)`
@@ -206,3 +206,11 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
 - `sonicrc optimize CONFIG --out new.toml`; `sonicrc engines`; `sonicrc mission CONFIG`;
   `sonicrc export CONFIG --format vsp|su2|tri|stl|jsbsim --out DIR`; `sonicrc cfd ...`.
 - Markdown report with tables. End-to-end test runs analyze on baseline.
+
+---------------------------------------------------------------------------------------
+## Decisions / review log
+- T3: "ram" thrust model replaced by calibrated single-spool "cycle" model (fixed RPM, fixed
+  T04). P350 @ M1 SL: pessimistic 140 N (floor), cycle 387 N (optimistic: nozzle area from
+  continuity, no EGT/overspeed limit). Real value lies between — fixed-area nozzle
+  matching is an open item.
+- T8: baseline 22.0 kg, CG x=1.28 m (full) → 1.31 m (empty); ~0.6 m ahead of delta AC.
