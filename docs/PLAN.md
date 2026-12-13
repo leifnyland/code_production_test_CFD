@@ -148,7 +148,7 @@ Files: `cfd/axisym.py`, `cfd/grid.py`, `tests/test_axisym.py` (mark slow)
 ---------------------------------------------------------------------------------------
 ## Wave 3
 
-### T7 [ ] aero: transonic drag rise, lift, stability (S)
+### T7 [x] aero: transonic drag rise, lift, stability (S)
 Files: `aero/transonic.py`, `aero/lift.py`, `aero/stability.py`, `aero/buildup.py`, tests.
 - Drag-divergence via Korn equation (sweep-corrected) + Raymer transonic fairing: Mcr,
   M_DD, peak at ~M1.05 tied to `harris_wave_drag` at M≥1.05; smooth cubic-spline drag rise
@@ -221,3 +221,9 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
 - T13: exporters compile/parse but OpenVSP API names, SU2 axisym options, JSBSim layout are
   unverified against the real tools (not installed) — verify before relying on them.
 - T6: Harris wave drag converged (<0.2% n_x 401→801 at M1.04). Baseline SL: 488 N @M1.0, 325 N @M1.04, 337 N @M1.2; SH floor 85 N @M1.04. Area curve: flat plateau 0.6–1.7 m, wing hump over tapering body, cliff 2.2–2.4 m.
+- T7: baseline total drag SL 22 kg: 373 N @M0.95, 495 N @M1.0, 693 N @M1.05 (peak). Wave
+  term at M1.0 from Korn/Lock fairing = 158 N vs raw Harris normal-slice 488 N — treat as
+  lower/upper bounds; report both. Thrust 140 (pess.)–387 (cycle) N → large deficit.
+  CG 1.28 m vs NP 1.83–1.95 m: SM +116–143% MAC (very nose-heavy, untrimmable for a
+  tailless delta) — matches design-note CG problem. Raymer base-drag fit coefficients
+  recalled from memory: verify.
