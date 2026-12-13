@@ -135,7 +135,7 @@ Files: `cfd/quasi1d.py`, `propulsion/inlet.py`, `tests/test_quasi1d.py`, `tests/
   diverging section matches analytic shock position within 2 cells; mass conservation
   < 0.1%. Inlet: M1.0 recovery=1, M1.5 = 0.9298; 58 mm inlet spills at P350 flow M1.
 
-### T12 [ ] cfd: axisymmetric Euler solver for bodies of revolution (S)
+### T12 [x] cfd: axisymmetric Euler solver for bodies of revolution (S)
 Files: `cfd/axisym.py`, `cfd/grid.py`, `tests/test_axisym.py` (mark slow)
 - Structured body-fitted grid generator (algebraic, clustering to wall) for a Body from
   T5 (or radius function), far field ~ 1–1.5 L out.
@@ -215,3 +215,4 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
   matching is an open item.
 - T8: baseline 22.0 kg, CG x=1.28 m (full) → 1.31 m (empty); ~0.6 m ahead of delta AC.
 - T4: parasite @ SL M0.95 = 297 N (body 139, wing 100, fin 22, excr 13, base 23). Base Cp const −0.29 (TODO Mach fit); skid/pitot via misc_drag_area.
+- T12: axisym Euler, cone M2 Cp err <0.2% vs Taylor–Maccoll, ~2 s. Forebody-only grid (no base/wake).
