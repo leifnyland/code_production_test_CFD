@@ -198,7 +198,7 @@ Files: `interop/openvsp.py`, `interop/su2.py`, `interop/cart3d.py`, `interop/stl
 ---------------------------------------------------------------------------------------
 ## Wave 4
 
-### T14 [ ] CLI + report + end-to-end (S)
+### T14 [x] CLI + report + end-to-end (S)
 Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
 `tests/test_end_to_end.py`, README.md
 - `sonicrc analyze CONFIG [--mach M] [--alt H]` → drag breakdown, thrust, margin, CG/SM.
@@ -233,3 +233,4 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
 - T10 v1: baseline config infeasible (body tapers from 1.7 m but engine case at 1.65–2.0 needs
   r≥0.073). Envelope-clipped baseline 552 N @M1.04; SLSQP best 346 N (wing apex 1.35) —
   local optima. v2: reformulate as convex QP in S(x) (drag quadratic in Fourier coeffs).
+- T14: `sonicrc analyze` 4 s; headline max level Mach 0.75–0.95, deficit at M1.0 108–726 N. Plot code untested (no matplotlib).
