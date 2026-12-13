@@ -88,7 +88,7 @@ Files: `geometry/body.py`, `geometry/wing.py`, `geometry/aircraft.py`, `geometry
 ---------------------------------------------------------------------------------------
 ## Wave 2 (needs T1, T2, T5)
 
-### T6 [ ] aero: area distributions + supersonic wave drag (S)
+### T6 [x] aero: area distributions + supersonic wave drag (S)
 Files: `geometry/area.py`, `aero/wave_drag.py`, `tests/test_wave_drag.py`
 - `mach_plane_area(aircraft, x0: ndarray, mach, theta) -> ndarray` external area cut by the
   Mach plane x = x0 + β(y cosθ + z sinθ), projected normal to x. Body via fine polar
@@ -220,3 +220,4 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
 - Baseline config: nose changed to open pitot lip (r0=0.030) — pointed nose + nose inlet was inconsistent.
 - T13: exporters compile/parse but OpenVSP API names, SU2 axisym options, JSBSim layout are
   unverified against the real tools (not installed) — verify before relying on them.
+- T6: Harris wave drag converged (<0.2% n_x 401→801 at M1.04). Baseline SL: 488 N @M1.0, 325 N @M1.04, 337 N @M1.2; SH floor 85 N @M1.04. Area curve: flat plateau 0.6–1.7 m, wing hump over tapering body, cliff 2.2–2.4 m.
