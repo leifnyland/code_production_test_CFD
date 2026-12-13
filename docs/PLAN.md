@@ -104,7 +104,7 @@ Files: `geometry/area.py`, `aero/wave_drag.py`, `tests/test_wave_drag.py`
   analytic D/q = π r_b⁴·... (cite); wing-only area at M=1 equals ∫ t dy strip integral;
   baseline config wave drag at M=1.04 in plausible 50–400 N range (report the number).
 
-### T4 [ ] aero: skin friction + parasite build-up (H)
+### T4 [x] aero: skin friction + parasite build-up (H)
 Files: `aero/friction.py`, `tests/test_friction.py`
 - `cf_turbulent(Re, M)` Raymer 0.455/(log10 Re)^2.58/(1+0.144M²)^0.65; `cf_laminar` Blasius
   with compressibility; `cf_mixed(Re, M, x_transition_frac)`.
@@ -214,3 +214,4 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
   continuity, no EGT/overspeed limit). Real value lies between — fixed-area nozzle
   matching is an open item.
 - T8: baseline 22.0 kg, CG x=1.28 m (full) → 1.31 m (empty); ~0.6 m ahead of delta AC.
+- T4: parasite @ SL M0.95 = 297 N (body 139, wing 100, fin 22, excr 13, base 23). Base Cp const −0.29 (TODO Mach fit); skid/pitot via misc_drag_area.
