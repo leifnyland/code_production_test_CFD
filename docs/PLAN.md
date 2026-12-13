@@ -162,7 +162,7 @@ Files: `aero/transonic.py`, `aero/lift.py`, `aero/stability.py`, `aero/buildup.p
   DragBreakdown combining friction (T4), wave (T6/transonic), induced, inlet spillage (T11).
 - Tests: Korn matches published example; CLα of delta AR=2 vs DATCOM; static margin sign.
 
-### T9 [ ] mission: performance + sizing (S)
+### T9 [x] mission: performance + sizing (S)
 Files: `mission/performance.py`, `mission/sizing.py`, `tests/test_mission.py`
 - `thrust_drag_curve(aircraft, altitude, machs)`; `max_level_mach(aircraft, alt)` (root
   of T−D with model choice); specific excess power; `accelerate(aircraft, M_start,
@@ -227,3 +227,6 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
   CG 1.28 m vs NP 1.83–1.95 m: SM +116–143% MAC (very nose-heavy, untrimmable for a
   tailless delta) — matches design-note CG problem. Raymer base-drag fit coefficients
   recalled from memory: verify.
+- T9: baseline max level Mach SL: 0.75 (pessimistic thrust) to 0.95 (cycle thrust, fairing
+  drag). Thrust deficit at M1–1.05: 295 N best case, 726 N worst. 18-config sizing trade:
+  none feasible. Structure-mass scaling in trade is assumed (wing 0.25 / body 0.5 fractions).
