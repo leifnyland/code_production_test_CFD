@@ -7,12 +7,13 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from sonicrc.aero.wave_drag import harris_wave_drag, sears_haack_drag
+from sonicrc.aero.wave_drag import harris_wave_drag, sears_haack_drag, wave_drag_area
 from sonicrc.geometry.aircraft import Aircraft, FlowThrough, load_aircraft
 from sonicrc.geometry.body import Body
 from sonicrc.optimize.area_rule import (
     _env_at,
     default_envelope,
+    drag_operator,
     optimize_body,
 )
 from sonicrc.optimize.sweep import best_wing_position, wing_position_sweep, with_wing_apex
@@ -52,6 +53,7 @@ def test_body_only_converges_to_sears_haack() -> None:
         max_iter=60,
         slope_max=1.0,
         stages=FAST,
+        method="slsqp",
     )
     floor = sears_haack_drag(length, vol)
     d0 = harris_wave_drag(ac, 1.0).d_over_q
@@ -61,10 +63,10 @@ def test_body_only_converges_to_sears_haack() -> None:
     assert res.volume_after >= vol * (1 - 1e-3)
 
 
-def test_baseline_constraints_honoured() -> None:
+def test_slsqp_baseline_constraints_honoured() -> None:
     """Optimised baseline body respects the engine/tailpipe envelope, volume floor and length."""
     ac = load_aircraft(BASELINE)
-    res = optimize_body(ac, n_ctrl=6, max_iter=2, stages=((1, 61, 40, 30),))
+    res = optimize_body(ac, n_ctrl=6, max_iter=2, stages=((1, 61, 40, 30),), method="slsqp")
     body = res.aircraft.body
     x = np.linspace(1.0, body.length, 200)
     assert np.all(body.radius(x) >= _env_at(default_envelope(ac), x) - 1e-6)
@@ -90,3 +92,53 @@ def test_wing_position_with_body_optimisation() -> None:
     for p in pts:
         assert p.optimised is not None
         assert p.drag_n <= p.optimised.drag_start_n * 1.001
+
+
+def test_drag_operator_matches_wave_drag_area() -> None:
+    """The linear operator H gives D/q = |H S|^2, equal to wave_drag_area (same Fourier sum)."""
+    x = np.linspace(-0.1, 3.0, 201)
+    s = 0.01 * np.exp(-(((x - 1.5) / 0.6) ** 2))
+    s[0] = 0.0
+    assert np.sum((drag_operator(x) @ s) ** 2) == pytest.approx(wave_drag_area(x, s), rel=0.01)
+
+
+def test_qp_body_only_reaches_sears_haack() -> None:
+    """Convex QP, body-only at fixed volume, no envelope: within 3% of Sears-Haack (Sears 1947)."""
+    ac, length, vol = _body_only_problem()
+    res = optimize_body(
+        ac,
+        mach=1.0,
+        x_start=0.0,
+        n_ctrl=50,
+        envelope=[(0.0, 0.0), (length, 0.0)],
+        v_min=vol,
+        r_tail=0.0,
+        r_min_frac=0.0,
+        n_x=161,
+        n_iter_lin=2,
+    )
+    d1 = res.drag_after_n / res.q
+    assert d1 == pytest.approx(sears_haack_drag(length, vol), rel=0.03)
+    assert res.volume_after >= vol * (1 - 1e-3)
+
+
+def test_qp_baseline_constraints_honoured() -> None:
+    """QP optimum respects envelope, volume floor, fixed tail and length (fast settings)."""
+    ac = load_aircraft(BASELINE)
+    res = optimize_body(ac, n_ctrl=30, n_x=121, n_theta=6, n_iter_lin=0)
+    body = res.aircraft.body
+    x = np.linspace(1.0, body.length, 400)
+    assert np.all(body.radius(x) >= _env_at(default_envelope(ac), x) - 1e-6)
+    assert res.volume_after >= ac.body.volume() * 0.998
+    assert body.radius(body.length) == pytest.approx(ac.body.radius(ac.body.length))
+    assert body.length == ac.body.length
+    assert res.drag_after_n <= res.drag_start_n
+
+
+@pytest.mark.slow
+def test_qp_not_worse_than_slsqp() -> None:
+    """On the baseline the convex QP result is no worse than the v1 SLSQP result."""
+    ac = load_aircraft(BASELINE)
+    qp = optimize_body(ac)
+    sl = optimize_body(ac, method="slsqp", max_iter=25)
+    assert qp.drag_after_n <= sl.drag_after_n * 1.001

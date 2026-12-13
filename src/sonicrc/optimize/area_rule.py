@@ -18,8 +18,10 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.optimize import minimize
+from scipy.interpolate import CubicSpline
+from scipy.optimize import Bounds, minimize
 
+from sonicrc.aero import wave_drag as _wd
 from sonicrc.aero.wave_drag import (
     _r_extent,
     _x_end,
@@ -34,6 +36,7 @@ from sonicrc.geometry.area import (
     flow_through_cut_area,
     mach_beta,
     wing_cut_area,
+    wings_cut_area,
 )
 from sonicrc.geometry.body import Body
 from sonicrc.propulsion.data import get_engine
@@ -138,7 +141,7 @@ def optimize_body(
     mach: float = 1.04,
     altitude_m: float = 0.0,
     x_start: float = 1.0,
-    n_ctrl: int = 12,
+    n_ctrl: int | None = None,
     envelope: Envelope | None = None,
     v_min: float | None = None,
     r_max: float | None = None,
@@ -147,8 +150,17 @@ def optimize_body(
     max_iter: int = 40,
     slope_max: float = SLOPE_MAX,
     stages: Sequence[tuple[int, int, int, int]] = ((4, 121, 120, 60), (8, 161, 300, 90)),
+    method: str = "qp",
+    n_x: int = 201,
+    n_theta: int = 16,
+    n_iter_lin: int = 2,
 ) -> AreaRuleResult:
-    """Minimise wave drag over aft body radii (SLSQP); returns the updated Aircraft and curves.
+    """Minimise wave drag over aft body shape; returns the updated Aircraft and curves.
+
+    ``method="qp"`` (default): convex QP in the body areas at ``n_ctrl`` (default 60) nodes,
+    linearised about the current body (``n_iter_lin`` re-linearisations; ``n_x``/``n_theta``
+    set the Harris grid); global optimum of the linearised problem.  ``method="slsqp"``: v1
+    SLSQP on ``n_ctrl`` (default 12) radii (``slope_max``, ``stages``, ``max_iter`` apply).
 
     ``envelope``: (x, r_min) points in m (default: engine + tailpipe); ``v_min``: body volume
     floor in m^3 (default: baseline volume); ``slope_max``: max |dr/dx| (-); ``r_max``: radius
@@ -157,6 +169,14 @@ def optimize_body(
     (default: baseline; an open-base tail would otherwise flare, which theory rewards).
     ``stages``: (n_theta, n_x, n_span, n_modes) of successive objective fidelities.
     """
+    if method == "qp":
+        return _optimize_qp(
+            aircraft, mach, altitude_m, x_start, 60 if n_ctrl is None else n_ctrl, envelope,
+            v_min, r_max, r_tail, r_min_frac, n_x, n_theta, n_iter_lin,
+        )  # fmt: skip
+    if method != "slsqp":
+        raise ValueError("method must be 'qp' or 'slsqp'")
+    n_ctrl = 12 if n_ctrl is None else n_ctrl
     base = aircraft.body
     ln = base.length
     env = list(envelope) if envelope is not None else default_envelope(aircraft)
@@ -283,4 +303,197 @@ def _package(
         s_after=np.mean(h1.S_theta, axis=0),
         success=ok,
         n_iter=n_it,
+    )
+
+
+# -- convex QP formulation -------------------------------------------------------------
+def drag_operator(x: FloatArray, n_modes: int = _wd.N_MODES) -> FloatArray:
+    """Matrix H (n_modes x len(x)) with D/q = |H S|^2 for an area distribution S on ``x``.
+
+    Linear in S: sqrt(n/pi) * b_n (see ``aero.wave_drag``), including its lead-in ramp, so
+    ``|H S|^2 == wave_drag_area(x, S)`` (m^2 per m^4 of area-squared).
+    """
+    n_x = len(x)
+    w = _wd.RAMP_FRACTION * (x[-1] - x[0])
+    u = np.linspace(0.0, 1.0, 17)[:-1]
+    xe = np.concatenate([x[0] - w * (1.0 - u), x])
+    ext = np.zeros((len(xe), n_x))  # extended samples = ext @ S (ramp from S[0])
+    ext[: len(u), 0] = 3.0 * u**2 - 2.0 * u**3
+    ext[len(u) :, :] = np.eye(n_x)
+    length = xe[-1] - xe[0]
+    g, gw = np.polynomial.legendre.leggauss(_wd.N_THETA_QUAD)
+    t = 0.5 * np.pi * (g + 1.0)
+    xt = xe[0] + 0.5 * length * (1.0 - np.cos(t))
+    spl = CubicSpline(xe, np.eye(len(xe)))(xt) @ ext  # (n_t, n_x), S(xt) = spl @ S
+    sw = gw * 0.5 * np.pi
+    h = np.zeros((n_modes, n_x))
+    w_prev2 = np.zeros_like(t)
+    w_prev1 = np.zeros_like(t)
+    for n in range(1, n_modes + 1):
+        w_n = np.zeros_like(t) if n == 1 else w_prev2 + 2.0 * (n - 1) * np.sin((n - 1) * t)
+        u_end = n * (-1.0) ** (n - 1)
+        row = (sw * w_n) @ spl
+        row[-1] += u_end
+        h[n - 1] = np.sqrt(n / np.pi) * (2.0 / length) * row
+        w_prev2, w_prev1 = w_prev1, w_n
+    return h
+
+
+def _optimize_qp(
+    aircraft: Aircraft,
+    mach: float,
+    altitude_m: float,
+    x_start: float,
+    n_nodes: int,
+    envelope: Envelope | None,
+    v_min: float | None,
+    r_max: float | None,
+    r_tail: float | None,
+    r_min_frac: float,
+    n_x: int,
+    n_theta: int,
+    n_iter_lin: int,
+) -> AreaRuleResult:
+    """Linearised convex QP in node areas S_j = pi r_j^2 (see ``optimize_body``)."""
+    base = aircraft.body
+    ln = base.length
+    env = list(envelope) if envelope is not None else default_envelope(aircraft)
+    v_floor = base.volume() if v_min is None else float(v_min)
+    cap = 1.3 * base.max_radius() if r_max is None else float(r_max)
+    x_ctrl = np.linspace(x_start, ln, n_nodes)
+    r0 = np.maximum(np.asarray(base.radius(x_ctrl), dtype=float), 0.0)
+    r0[-1] = max(float(base.radius(ln)) if r_tail is None else float(r_tail), 0.0)
+    r_env = np.array(
+        [
+            float(
+                np.max(
+                    _env_at(
+                        env,
+                        np.linspace(x_ctrl[max(i - 1, 0)], x_ctrl[min(i + 1, n_nodes - 1)], 12),
+                    )
+                )
+            )
+            for i in range(n_nodes)
+        ]
+    )
+    r_lo = np.maximum(r_env, r_min_frac * r0)
+    r_hi = np.full(n_nodes, cap)
+    fixed = np.zeros(n_nodes, dtype=bool)
+    fixed[-1] = True
+    if x_start <= 0.0:  # nose node is part of the closure, keep it
+        fixed[0] = True
+    r_lo = np.where(fixed, r0, r_lo)
+    r_hi = np.where(fixed, r0, r_hi)
+    r_start = np.clip(r0, r_lo, r_hi)
+    s_ref = float(np.pi * np.max(r0) ** 2)
+    s_lo, s_hi = np.pi * r_lo**2, np.pi * r_hi**2
+    # body volume = V_fixed + int_free S dx (node trapezoid); PCHIP-in-r differs slightly
+    wq = np.concatenate(
+        [
+            [0.5 * (x_ctrl[1] - x_ctrl[0])],
+            0.5 * (x_ctrl[2:] - x_ctrl[:-2]),
+            [0.5 * (x_ctrl[-1] - x_ctrl[-2])],
+        ]
+    )
+    beta = mach_beta(mach)
+    reach = beta * _r_extent(aircraft)
+    x = np.linspace(-reach, _x_end(aircraft) + reach, n_x)
+    h_op = drag_operator(x)
+    ft = flow_through_cut_area(aircraft, x, mach)
+    theta = (
+        np.zeros(1) if beta == 0.0 else (np.arange(n_theta) + 0.5) * np.pi / n_theta - 0.5 * np.pi
+    )
+    free = np.flatnonzero(~fixed)
+    d2 = np.diff(np.eye(n_nodes), 2, axis=0)
+    margin = 1.002
+
+    def body_of(r: FloatArray) -> Body:
+        return _build_body(base, x_ctrl, r, x_start)
+
+    r_cur = r_start.copy()
+    n_it = 0
+    best_r, best_d = r_cur.copy(), np.inf
+    for _ in range(n_iter_lin + 1):
+        b0 = body_of(r_cur)
+        a0 = body_cut_area(b0, x, mach)
+        s0 = np.pi * r_cur**2
+        # Jacobian of the Mach-plane cut area w.r.t. node areas (finite differences, local)
+        jac = np.zeros((n_x, n_nodes))
+        span = beta * float(np.max(r_cur)) * 1.05
+        for j in (int(k) for k in free):
+            dsj = 1e-2 * s0[j] + 1e-6 * s_ref
+            lo = x_ctrl[max(j - 2, 0)] - span
+            hi = x_ctrl[min(j + 2, n_nodes - 1)] + span
+            m = (x >= lo) & (x <= hi)
+            if not np.any(m):
+                continue
+            r_p, r_m = r_cur.copy(), r_cur.copy()
+            r_p[j] = np.sqrt((s0[j] + dsj) / np.pi)
+            r_m[j] = np.sqrt(max(s0[j] - dsj, 0.0) / np.pi)
+            span_s = (s0[j] + dsj) - max(s0[j] - dsj, 0.0)
+            a_p = body_cut_area(body_of(r_p), x[m], mach)
+            a_m = body_cut_area(body_of(r_m), x[m], mach)
+            jac[m, j] = (a_p - a_m) / span_s
+        wing = np.mean(
+            [wings_cut_area(replace(aircraft, body=b0), x, mach, float(th)) for th in theta],
+            axis=0,
+        )
+        c_bar = a0 - ft + wing - jac @ s0  # mean affine offset of the cut area
+        a_mat = (h_op @ jac)[:, :] * s_ref  # acts on scaled areas s = S / s_ref
+        h_c = h_op @ c_bar
+        f0 = float(np.sum((a_mat @ (s0 / s_ref) + h_c) ** 2))  # linearised D/q (m^2) at s0
+        # NB mean over theta of |H(c_theta + J S)|^2 = |H J S|^2 + 2 HJS.H cbar + const
+        quad = a_mat.T @ a_mat
+        lin = a_mat.T @ h_c
+        pen = 1e-3 * f0 * (d2.T @ d2)
+        hess = 2.0 * (quad + pen) / f0
+
+        def fun(
+            sv: FloatArray,
+            quad: FloatArray = quad,
+            lin: FloatArray = lin,
+            pen: FloatArray = pen,
+            f0: float = f0,
+        ) -> float:
+            return float((sv @ (quad + pen) @ sv + 2.0 * lin @ sv) / f0)
+
+        def grad(
+            sv: FloatArray,
+            quad: FloatArray = quad,
+            lin: FloatArray = lin,
+            pen: FloatArray = pen,
+            f0: float = f0,
+        ) -> FloatArray:
+            return np.asarray(2.0 * ((quad + pen) @ sv + lin) / f0)
+
+        def hessf(sv: FloatArray, hess: FloatArray = hess) -> FloatArray:
+            return hess
+
+        v_fixed = base.volume() - float(np.sum(np.pi * np.asarray(base.radius(x_ctrl)) ** 2 * wq))
+        v_row = (wq * s_ref)[None, :]
+        v_need = v_floor * margin - v_fixed
+        res = minimize(
+            fun,
+            s0 / s_ref,
+            jac=grad,
+            method="SLSQP",
+            bounds=Bounds(s_lo / s_ref, s_hi / s_ref),
+            constraints=[
+                {
+                    "type": "ineq",
+                    "fun": lambda sv, vr=v_row, vn=v_need: vr @ sv - vn,
+                    "jac": lambda sv, vr=v_row: vr,
+                }
+            ],
+            options={"maxiter": 300, "ftol": 1e-14},
+        )
+        n_it += int(res.nit)
+        r_new = np.sqrt(np.maximum(np.asarray(res.x) * s_ref, 0.0) / np.pi)
+        r_cur = np.clip(r_new, r_lo, r_hi)
+        d_new = harris_wave_drag(replace(aircraft, body=body_of(r_cur)), mach, n_theta, n_x)
+        if d_new.d_over_q < best_d and body_of(r_cur).volume() >= v_floor * 0.999:
+            best_d, best_r = d_new.d_over_q, r_cur.copy()
+    start = body_of(r_start)
+    return _package(
+        aircraft, body_of(best_r), start, mach, altitude_m, x_ctrl, r0, best_r, True, n_it
     )

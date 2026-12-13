@@ -171,7 +171,7 @@ Files: `mission/performance.py`, `mission/sizing.py`, `tests/test_mission.py`
   → table rows (mass, CG margin, drag@M1, thrust@M1, margin N, ok flag) under 25 kg.
 - Tests: synthetic constant-T/D cases analytic; monotonicity.
 
-### T10 [~] optimize: area-rule body shaping (S)
+### T10 [x] optimize: area-rule body shaping (S)
 Files: `optimize/area_rule.py`, `optimize/sweep.py`, `tests/test_optimize.py`
 - Optimise body radius control points (selected range, e.g. aft third) to minimise
   harris wave drag at given Mach, subject to: r(x) ≥ envelope (engine dia + wall,
@@ -234,3 +234,4 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
   r≥0.073). Envelope-clipped baseline 552 N @M1.04; SLSQP best 346 N (wing apex 1.35) —
   local optima. v2: reformulate as convex QP in S(x) (drag quadratic in Fourier coeffs).
 - T14: `sonicrc analyze` 4 s; headline max level Mach 0.75–0.95, deficit at M1.0 108–726 N. Plot code untested (no matplotlib).
+- T10 v2: convex QP (60 nodes, linearised Mach-plane Jacobian, 2 re-linearisations). Optimised wave drag @M1.04 SL: apex 1.35→296 N, 1.45→365, 1.55→385, 1.65→323; floors 113–131 N. Remaining gap to floor is the exposed-wing hump over the engine envelope — body can't neck where the engine is.
