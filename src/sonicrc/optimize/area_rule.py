@@ -1,0 +1,286 @@
+"""Area-rule body shaping: minimise Harris wave drag over aft-body radius control points.
+
+The body radius is PCHIP-interpolated through fixed stations forward of ``x_start`` and
+``n_ctrl`` design stations from ``x_start`` to the tail.  SLSQP minimises D/q at a given Mach
+subject to (i) r(x) >= an internal envelope (engine case + wall, tailpipe + wall; user
+overridable as ``(x, r_min)`` points, linearly interpolated), (ii) body volume >= ``v_min``,
+(iii) a slope limit between control points, plus a small curvature penalty for smoothness.
+Length and the nose are fixed.  The search uses a cheap objective (few roll angles, coarse
+span strips, coarse x grid, stream-tube cut cached); results are re-evaluated with the full
+``harris_wave_drag``.  Drag in newtons = D/q * q (ISA at ``altitude_m``).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+from scipy.optimize import minimize
+
+from sonicrc.aero.wave_drag import (
+    _r_extent,
+    _x_end,
+    equivalent_sears_haack,
+    harris_wave_drag,
+    wave_drag_area,
+)
+from sonicrc.core.atmosphere import FlightCondition
+from sonicrc.geometry.aircraft import Aircraft
+from sonicrc.geometry.area import (
+    body_cut_area,
+    flow_through_cut_area,
+    mach_beta,
+    wing_cut_area,
+)
+from sonicrc.geometry.body import Body
+from sonicrc.propulsion.data import get_engine
+
+FloatArray = NDArray[np.float64]
+Envelope = Sequence[tuple[float, float]]
+
+ENGINE_WALL_M = 0.005  # case + bay wall around the engine (m)
+TAILPIPE_WALL_M = 0.003  # skin around the tailpipe (m)
+ENGINE_X0, ENGINE_X1 = 1.65, 2.0  # assumed engine-case extent (m)
+SLOPE_MAX = 0.30  # max |dr/dx| between control points (-)
+SMOOTH_WEIGHT = 1e-3  # curvature penalty weight (r in units of max baseline radius)
+
+
+@dataclass(frozen=True)
+class AreaRuleResult:
+    """Optimised aircraft and before/after metrics (drag in N at ``mach``, ISA ``altitude_m``)."""
+
+    aircraft: Aircraft
+    mach: float
+    q: float  # dynamic pressure (Pa)
+    drag_before_n: float
+    drag_after_n: float
+    drag_start_n: float  # envelope-feasible starting body (baseline clipped up to envelope)
+    sears_haack_n: float  # Sears-Haack floor, same length and net external volume as optimised
+    volume_before: float  # body volume (m^3)
+    volume_after: float
+    x_ctrl: FloatArray  # design stations (m)
+    r_before: FloatArray  # radii at the design stations before / after (m)
+    r_after: FloatArray
+    x_area: FloatArray  # plane offsets for the area curves (m)
+    s_before: FloatArray  # roll-averaged Mach-plane cut area (m^2)
+    s_after: FloatArray
+    success: bool
+    n_iter: int
+
+
+def default_envelope(aircraft: Aircraft) -> list[tuple[float, float]]:
+    """Minimum-radius points (x m, r m): engine case + wall, then tailpipe + wall to the tail."""
+    eng = get_engine(aircraft.engine_name)
+    r_eng = 0.5 * eng.diameter_m + ENGINE_WALL_M
+    r_tp = 0.5 * eng.tailpipe_diameter_m + TAILPIPE_WALL_M
+    ln = aircraft.body.length
+    return [
+        (0.0, 0.0),
+        (ENGINE_X0 - 0.05, 0.0),
+        (ENGINE_X0, r_eng),
+        (ENGINE_X1, r_eng),
+        (ENGINE_X1 + 0.05, r_tp),
+        (ln, r_tp),
+    ]
+
+
+def _env_at(envelope: Envelope, x: FloatArray) -> FloatArray:
+    pts = sorted(envelope)
+    xs = np.array([p[0] for p in pts])
+    rs = np.array([p[1] for p in pts])
+    return np.asarray(np.interp(x, xs, rs, left=0.0, right=rs[-1]), dtype=float)
+
+
+def _build_body(base: Body, x_ctrl: FloatArray, r_ctrl: FloatArray, x_start: float) -> Body:
+    """Body with fixed baseline stations forward of ``x_start`` and design radii aft."""
+    xi_fixed = [xi for xi in base.x_over_l if xi * base.length < x_start - 1e-9]
+    r_fixed = [float(base.radius(xi * base.length)) for xi in xi_fixed]
+    xi = tuple(xi_fixed) + tuple(float(v) / base.length for v in x_ctrl)
+    rr = tuple(r_fixed) + tuple(float(v) for v in r_ctrl)
+    xi = (*xi[:-1], 1.0)
+    return Body(base.length, xi, rr)
+
+
+class _FastDrag:
+    """Cheap D/q evaluator for a body-only change (wings, stream tube, grid fixed)."""
+
+    def __init__(
+        self, ac: Aircraft, mach: float, n_theta: int, n_x: int, n_span: int, n_modes: int
+    ) -> None:
+        self.ac, self.mach, self.n_span, self.n_modes = ac, mach, n_span, n_modes
+        beta = mach_beta(mach)
+        reach = beta * _r_extent(ac)
+        self.x = np.linspace(-reach, _x_end(ac) + reach, n_x)
+        self.theta = (
+            np.zeros(1)
+            if beta == 0.0
+            else (np.arange(n_theta) + 0.5) * np.pi / n_theta - 0.5 * np.pi
+        )
+        self.ft = flow_through_cut_area(ac, self.x, mach)
+
+    def __call__(self, body: Body) -> float:
+        ac = replace(self.ac, body=body)
+        net = np.maximum(body_cut_area(body, self.x, self.mach) - self.ft, 0.0)
+        vals = []
+        for th in self.theta:
+            wing = np.zeros_like(self.x)
+            for w in ac.wings:
+                wing += wing_cut_area(w, body, self.x, self.mach, float(th), self.n_span)
+            vals.append(wave_drag_area(self.x, net + wing, self.n_modes))
+        return float(np.mean(vals))
+
+
+def optimize_body(
+    aircraft: Aircraft,
+    mach: float = 1.04,
+    altitude_m: float = 0.0,
+    x_start: float = 1.0,
+    n_ctrl: int = 12,
+    envelope: Envelope | None = None,
+    v_min: float | None = None,
+    r_max: float | None = None,
+    r_tail: float | None = None,
+    r_min_frac: float = 0.6,
+    max_iter: int = 40,
+    slope_max: float = SLOPE_MAX,
+    stages: Sequence[tuple[int, int, int, int]] = ((4, 121, 120, 60), (8, 161, 300, 90)),
+) -> AreaRuleResult:
+    """Minimise wave drag over aft body radii (SLSQP); returns the updated Aircraft and curves.
+
+    ``envelope``: (x, r_min) points in m (default: engine + tailpipe); ``v_min``: body volume
+    floor in m^3 (default: baseline volume); ``slope_max``: max |dr/dx| (-); ``r_max``: radius
+    cap (default 1.3 x baseline max); ``r_min_frac``: radius floor as a fraction of
+    the starting radius (keeps the search near the baseline); ``r_tail``: fixed base radius
+    (default: baseline; an open-base tail would otherwise flare, which theory rewards).
+    ``stages``: (n_theta, n_x, n_span, n_modes) of successive objective fidelities.
+    """
+    base = aircraft.body
+    ln = base.length
+    env = list(envelope) if envelope is not None else default_envelope(aircraft)
+    v_floor = base.volume() if v_min is None else float(v_min)
+    cap = 1.3 * base.max_radius() if r_max is None else float(r_max)
+    x_ctrl = np.linspace(x_start, ln, n_ctrl)
+    r0 = np.maximum(np.asarray(base.radius(x_ctrl), dtype=float), 0.0)
+    # node floor = envelope maximum over the neighbouring intervals, so the PCHIP curve (which
+    # stays within its node values) can never dip below the envelope between nodes
+    r_lo = np.array(
+        [
+            float(
+                np.max(
+                    _env_at(
+                        env, np.linspace(x_ctrl[max(i - 1, 0)], x_ctrl[min(i + 1, n_ctrl - 1)], 40)
+                    )
+                )
+            )
+            for i in range(n_ctrl)
+        ]
+    )
+    r0[-1] = max(float(base.radius(ln)) if r_tail is None else float(r_tail), 0.0)
+    r_lo = np.maximum(r_lo, r_min_frac * r0)
+    r_lo[-1] = r0[-1]
+    r_hi = np.full(n_ctrl, cap)
+    r_hi[-1] = r0[-1]
+    x_dense = np.linspace(x_start, ln, 6 * n_ctrl)
+    env_dense = _env_at(env, x_dense)
+    scale = float(np.max(r0))
+    dx = np.diff(x_ctrl)
+
+    def body_of(z: FloatArray) -> Body:
+        return _build_body(base, x_ctrl, np.maximum(z, 0.0) * scale, x_start)
+
+    cons = [
+        {"type": "ineq", "fun": lambda z: (body_of(z).radius(x_dense) - env_dense) / scale},
+        {"type": "ineq", "fun": lambda z: (body_of(z).volume() - v_floor) / v_floor},
+        {"type": "ineq", "fun": lambda z: slope_max - np.abs(np.diff(z * scale) / dx)},
+    ]
+    z = np.clip(r0, r_lo, r_hi) / scale
+    for _ in range(8):  # make the start volume-feasible by inflating the free radii
+        v_now = body_of(z).volume()
+        if v_now >= v_floor:
+            break
+        z = np.clip(z * np.sqrt(v_floor / v_now) * 1.001, r_lo / scale, r_hi / scale)
+    z_start = z.copy()
+    n_it = 0
+    ok = True
+
+    def feasible(zz: FloatArray) -> bool:
+        return all(float(np.min(c["fun"](zz))) >= -1e-4 for c in cons)  # type: ignore[operator]
+
+    for n_theta, n_x, n_span, n_modes in stages:
+        fast = _FastDrag(aircraft, mach, n_theta, n_x, n_span, n_modes)
+        ref = fast(base)
+        best: dict[str, Any] = {"f": np.inf, "z": z.copy()}
+
+        def obj(
+            zz: FloatArray, fast: _FastDrag = fast, ref: float = ref, best: dict[str, Any] = best
+        ) -> float:
+            d2 = np.diff(zz, 2)
+            f = fast(body_of(zz)) / ref + SMOOTH_WEIGHT * float(np.sum(d2**2))
+            if f < best["f"] and feasible(zz):  # keep the best feasible iterate seen
+                best["f"], best["z"] = f, zz.copy()
+            return float(f)
+
+        obj(z)
+        res = minimize(
+            obj,
+            z,
+            method="SLSQP",
+            bounds=[
+                (float(lo) / scale, float(hi) / scale) for lo, hi in zip(r_lo, r_hi, strict=True)
+            ],
+            constraints=cons,
+            options={"maxiter": max_iter, "ftol": 1e-10, "eps": 1e-5},
+        )
+        z, n_it, ok = np.asarray(best["z"], dtype=float), n_it + int(res.nit), bool(res.success)
+    start = body_of(z_start)
+    return _package(aircraft, body_of(z), start, mach, altitude_m, x_ctrl, r0, z * scale, ok, n_it)
+
+
+def _package(
+    aircraft: Aircraft,
+    body: Body,
+    start: Body,
+    mach: float,
+    altitude_m: float,
+    x_ctrl: FloatArray,
+    r_before: FloatArray,
+    r_after: FloatArray,
+    ok: bool,
+    n_it: int,
+) -> AreaRuleResult:
+    """Full-fidelity re-evaluation of before/after drag and area curves."""
+    new = replace(aircraft, body=body)
+    q = FlightCondition(mach, altitude_m).q
+    h0 = harris_wave_drag(aircraft, mach)
+    h1 = harris_wave_drag(new, mach)
+    d_start = harris_wave_drag(replace(aircraft, body=start), mach).d_over_q * q
+    if h1.d_over_q > d_start / q:  # optimiser failed to improve: keep the feasible start
+        body, new, h1 = (
+            start,
+            replace(aircraft, body=start),
+            harris_wave_drag(replace(aircraft, body=start), mach),
+        )
+        r_after, ok = r_before, False
+    sh = equivalent_sears_haack(new)
+    return AreaRuleResult(
+        aircraft=new,
+        mach=mach,
+        q=q,
+        drag_before_n=h0.d_over_q * q,
+        drag_after_n=h1.d_over_q * q,
+        drag_start_n=d_start,
+        sears_haack_n=sh.d_over_q * q,
+        volume_before=aircraft.body.volume(),
+        volume_after=body.volume(),
+        x_ctrl=x_ctrl,
+        r_before=r_before,
+        r_after=r_after,
+        x_area=h1.x,
+        s_before=np.mean(h0.S_theta, axis=0) if h0.x.shape == h1.x.shape else h0.S_theta[0],
+        s_after=np.mean(h1.S_theta, axis=0),
+        success=ok,
+        n_iter=n_it,
+    )

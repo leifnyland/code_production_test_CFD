@@ -1,0 +1,2 @@
+# Claude Code session ids whose transcripts belong to this project (one per line)
+a337fb89-37f5-43ac-b1fd-ef5c53e1f70b

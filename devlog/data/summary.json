@@ -1,0 +1,61 @@
+{
+  "generated": "2026-12-13T22:37:44.956857+00:00",
+  "sessions": [
+    "a337fb89-37f5-43ac-b1fd-ef5c53e1f70b"
+  ],
+  "wall_clock_hours": 0.84,
+  "human_prompts": 15,
+  "agents_spawned": 13,
+  "commits": 9,
+  "per_model": {
+    "claude-opus-5-5": {
+      "input": 146.0,
+      "cache_write_5m": 0.0,
+      "cache_write_1h": 160088.0,
+      "cache_read": 5075646.0,
+      "output": 58387.0,
+      "thinking": 18591.0,
+      "cost_usd": 3.4642,
+      "calls": 58.0,
+      "total_tokens": 5294267.0
+    },
+    "claude-haiku-5-5": {
+      "input": 152.0,
+      "cache_write_5m": 404724.0,
+      "cache_write_1h": 0.0,
+      "cache_read": 4129794.0,
+      "output": 200986.0,
+      "thinking": 111064.0,
+      "cost_usd": 0.1924,
+      "calls": 75.0,
+      "total_tokens": 4735656.0
+    },
+    "claude-sonnet-5-5": {
+      "input": 306.0,
+      "cache_write_5m": 474941.0,
+      "cache_write_1h": 0.0,
+      "cache_read": 9589579.0,
+      "output": 245045.0,
+      "thinking": 106680.0,
+      "cost_usd": 4.5974,
+      "calls": 151.0,
+      "total_tokens": 10309871.0
+    }
+  },
+  "share_of_tokens": {
+    "claude-opus-5-5": 0.2603,
+    "claude-haiku-5-5": 0.2328,
+    "claude-sonnet-5-5": 0.5069
+  },
+  "share_of_cost": {
+    "claude-opus-5-5": 0.4197,
+    "claude-haiku-5-5": 0.0233,
+    "claude-sonnet-5-5": 0.557
+  },
+  "api_equivalent_cost_usd": 8.25,
+  "src_code_lines": 3951,
+  "test_code_lines": 1618,
+  "tests": 168,
+  "usd_per_100_src_lines": 0.209,
+  "pricing_note": "API list prices; cache-write multipliers and Haiku cache-read are estimates. Subscription plans are not billed per token."
+}

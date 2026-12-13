@@ -1,0 +1,10 @@
+hash,timestamp,subject,task,files,insertions,deletions,net_py_lines
+aca59fe,2026-12-13T16:50:28-05:00,"Scaffold: tooling, agent guide, build plan",,21,1291,0,7
+4bada56,2026-12-13T16:56:47-05:00,"Wave 1: atmosphere, gas dynamics, engine cycle model, geometry, mass model",,18,2509,5,2388
+06fff45,2026-12-13T16:56:53-05:00,T4: skin friction and parasite drag build-up,T4,4,299,1,297
+92222a5,2026-12-13T16:57:50-05:00,"T12: axisymmetric Euler solver and body-fitted grid, validated vs Taylor-Maccoll",T12,4,502,1,500
+527185e,2026-12-13T16:59:57-05:00,T11: quasi-1D Euler duct solver and pitot inlet model,T11,5,455,1,453
+5e5a3c5,2026-12-13T17:03:07-05:00,T13: OpenVSP/SU2/Cart3D/STL/JSBSim exporters; baseline nose as open pitot lip,T13,8,836,4,828
+f1aa7f9,2026-12-13T17:03:37-05:00,"T6: Mach-plane area distributions and Harris wave drag, grid-converged",T6,4,490,1,488
+df6457d,2026-12-13T17:09:21-05:00,"T7: transonic drag rise, lift, stability, total drag build-up",T7,9,746,1,739
+21b28b2,2026-12-13T17:13:04-05:00,"T9: mission performance, thrust-drag bands, sizing trade",T9,4,836,1,832

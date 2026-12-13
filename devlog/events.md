@@ -1,0 +1,27 @@
+# Lead decision log
+
+Times are local (UTC−5), 2026-12-13. "→" marks a send-back to a worker.
+
+| Time | Event | Who | Why it mattered |
+|---|---|---|---|
+| 16:45 | Repo scaffold, uv/py3.12, ruff+mypy+pytest gate, pre-commit hook, CI | lead | guardrails before any generated code |
+| 16:48 | CLAUDE.md invariants + docs/PLAN.md (14 tasks, 4 waves, acceptance tests) | lead | specs are where the expensive model's tokens go |
+| 16:50 | Wave 1 launched: T1, T2 (Haiku), T5 geometry contract (Sonnet) | lead | T5 is the shared interface → stronger model |
+| 16:51 | T1 done; T3 engine launched (needs FlightCondition) | Haiku | dependency-ordered launch |
+| 16:53 | T2 done; lead swapped local GAMMA for shared constant | lead | one-line fix cheaper than a send-back |
+| 16:54 | **→ T3 rejected**: "ram" model 610 N at M1 SL (4× pessimistic, unphysical). Spec'd a calibrated single-spool cycle model | lead→Haiku | physics review caught a model error tests didn't |
+| 16:54 | T5 done; Wave 2 launched: T4, T8 (Haiku); T6, T11, T12 (Sonnet) | lead | 5 workers in parallel on disjoint files |
+| 16:56 | T3 v2: cycle model 387 N at M1 (≈1.07× static). Lead accepted: matches textbook turbojet ram behaviour; lead's own 150–280 N band was wrong. Replaced strict-xfail with bounded test | lead | worker refused to tune constants to hit a wrong target — good behaviour |
+| 16:56 | Wave 1 + T8 committed | lead | |
+| 16:57 | T4 committed (297 N parasite @ M0.95) | Haiku | |
+| 16:58 | T12 committed (cone Cp <0.2% vs Taylor–Maccoll) | Sonnet | |
+| 17:00 | T11 committed (ideal inlet 45–48 mm, matches design notes' ~50 mm) | Sonnet | |
+| 17:00 | T13 exporters launched (Haiku) | lead | |
+| 17:01 | T6 first pass: 379 N wave drag. Lead found baseline config error (pointed nose + nose inlet) and fixed it | lead | config error, not code error |
+| 17:02 | **→ T6 sent back**: wave drag not grid-converged (0.00479/0.00455/0.00520 for n_x 201/401/801) | lead→Sonnet | convergence check by lead, not in worker's tests |
+| 17:03 | T13 committed; exporter formats flagged unverified (no OpenVSP/SU2/JSBSim installed) | Haiku | |
+| 17:03 | T6 v2: root cause = untilted stream-tube subtraction; converged to 0.1%. Committed with full gate | Sonnet | |
+| 17:04 | Wave 3: T7 build-up, T10 optimiser (Sonnet) | lead | |
+| 17:09 | T7 committed. Baseline 495–693 N near M1; CG 0.55 m ahead of NP | Sonnet | reproduces the design notes' CG problem independently |
+| 17:13 | T9 committed. Max level Mach 0.75–0.95; none of 18 trade configs reach M1 | Sonnet | headline: thrust deficit 295–726 N |
+| 17:15 | Human asked for devlog/ telemetry; lead wrote collect.py | lead | |

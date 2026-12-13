@@ -171,7 +171,7 @@ Files: `mission/performance.py`, `mission/sizing.py`, `tests/test_mission.py`
   → table rows (mass, CG margin, drag@M1, thrust@M1, margin N, ok flag) under 25 kg.
 - Tests: synthetic constant-T/D cases analytic; monotonicity.
 
-### T10 [ ] optimize: area-rule body shaping (S)
+### T10 [~] optimize: area-rule body shaping (S)
 Files: `optimize/area_rule.py`, `optimize/sweep.py`, `tests/test_optimize.py`
 - Optimise body radius control points (selected range, e.g. aft third) to minimise
   harris wave drag at given Mach, subject to: r(x) ≥ envelope (engine dia + wall,
@@ -230,3 +230,6 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
 - T9: baseline max level Mach SL: 0.75 (pessimistic thrust) to 0.95 (cycle thrust, fairing
   drag). Thrust deficit at M1–1.05: 295 N best case, 726 N worst. 18-config sizing trade:
   none feasible. Structure-mass scaling in trade is assumed (wing 0.25 / body 0.5 fractions).
+- T10 v1: baseline config infeasible (body tapers from 1.7 m but engine case at 1.65–2.0 needs
+  r≥0.073). Envelope-clipped baseline 552 N @M1.04; SLSQP best 346 N (wing apex 1.35) —
+  local optima. v2: reformulate as convex QP in S(x) (drag quadratic in Fourier coeffs).
