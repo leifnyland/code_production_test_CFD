@@ -8,3 +8,6 @@ aca59fe,2026-12-13T16:50:28-05:00,"Scaffold: tooling, agent guide, build plan",,
 f1aa7f9,2026-12-13T17:03:37-05:00,"T6: Mach-plane area distributions and Harris wave drag, grid-converged",T6,4,490,1,488
 df6457d,2026-12-13T17:09:21-05:00,"T7: transonic drag rise, lift, stability, total drag build-up",T7,9,746,1,739
 21b28b2,2026-12-13T17:13:04-05:00,"T9: mission performance, thrust-drag bands, sizing trade",T9,4,836,1,832
+ab33cd7,2026-12-13T17:37:44-05:00,T10 v1: area-rule optimiser (SLSQP) + devlog telemetry folder,T10,16,1352,1,743
+b9d39ea,2026-12-13T17:41:59-05:00,"T14: CLI, markdown report, end-to-end tests, README",T14,7,747,1,677
+7ae0f81,2026-12-13T17:44:41-05:00,T10 v2: convex QP area-rule optimiser with Mach-plane linearisation,T10,3,273,7,265

@@ -25,3 +25,7 @@ Times are local (UTC−5), 2026-12-13. "→" marks a send-back to a worker.
 | 17:09 | T7 committed. Baseline 495–693 N near M1; CG 0.55 m ahead of NP | Sonnet | reproduces the design notes' CG problem independently |
 | 17:13 | T9 committed. Max level Mach 0.75–0.95; none of 18 trade configs reach M1 | Sonnet | headline: thrust deficit 295–726 N |
 | 17:15 | Human asked for devlog/ telemetry; lead wrote collect.py | lead | |
+| 17:20 | **→ T10 sent back**: SLSQP stalls in local optima; lead re-posed body shaping as a convex QP (drag quadratic in Fourier coefficients of S(x), constraints linear) | lead→Sonnet | method choice by the expensive model, implementation by the cheaper one |
+| 17:22 | T14 CLI/report/e2e launched in parallel (Sonnet) and committed: `sonicrc analyze` 4 s | Sonnet | |
+| 17:45 | T10 v2 committed: optimised wave drag 296 N @ apex 1.35 (v1 346 N, infeasible baseline 325 N) | Sonnet | |
+| 17:50 | Full gate + all slow tests green; PLAN complete (T1–T14) | lead | |

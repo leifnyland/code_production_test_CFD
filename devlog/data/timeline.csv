@@ -48,4 +48,11 @@ timestamp,kind,who,detail
 2026-12-13T22:12:54.598Z,user_prompt,human,
 2026-12-13T22:13:04+00:00,commit,lead,"21b28b2 T9: mission performance, thrust-drag bands, sizing trade (+836/-1)"
 2026-12-13T22:35:32.261Z,user_prompt,human,
-2026-12-13T22:37:16.717000+00:00,agent_end,claude-sonnet-5-5,T10 37452 out-tok $1.0319
+2026-12-13T22:37:44+00:00,commit,lead,ab33cd7 T10 v1: area-rule optimiser (SLSQP) + devlog telemetry folder (+1352/-1)
+2026-12-13T22:38:08.424000+00:00,agent_start,claude-sonnet-5-5,"T14 T14 CLI, report, e2e"
+2026-12-13T22:41:34.575000+00:00,agent_end,claude-sonnet-5-5,T14 20989 out-tok $0.5149
+2026-12-13T22:41:34.620Z,user_prompt,human,
+2026-12-13T22:41:59+00:00,commit,lead,"b9d39ea T14: CLI, markdown report, end-to-end tests, README (+747/-1)"
+2026-12-13T22:44:35.269Z,user_prompt,human,
+2026-12-13T22:44:41+00:00,commit,lead,7ae0f81 T10 v2: convex QP area-rule optimiser with Mach-plane linearisation (+273/-7)
+2026-12-13T22:44:55.231000+00:00,agent_end,claude-sonnet-5-5,T10 67646 out-tok $1.7471

@@ -14,6 +14,7 @@ graph TD
   L --> a2982268["T12<br/>claude-sonnet-5-5<br/>21,466 out-tok · $0.35"]
   L --> a4775242["T13<br/>claude-haiku-5-5<br/>41,915 out-tok · $0.04"]
   L --> a5774995["T7<br/>claude-sonnet-5-5<br/>40,173 out-tok · $0.67"]
-  L --> afd30e1c["T10<br/>claude-sonnet-5-5<br/>37,452 out-tok · $1.03"]
+  L --> afd30e1c["T10<br/>claude-sonnet-5-5<br/>67,646 out-tok · $1.75"]
   L --> a225f2b5["T9<br/>claude-sonnet-5-5<br/>27,950 out-tok · $0.50"]
+  L --> a04671b6["T14<br/>claude-sonnet-5-5<br/>20,989 out-tok · $0.51"]
 ```
