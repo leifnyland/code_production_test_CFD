@@ -124,7 +124,7 @@ Files: `mass/model.py`, `tests/test_mass.py`
 - `cg_shift_to_target(model, target_x, movable: list[str])` returns required moves.
 - Tests: two-mass analytic CG; inertia parallel-axis; fuel burn monotone CG travel.
 
-### T11 [ ] cfd: quasi-1D Euler duct solver + inlet model (S)
+### T11 [x] cfd: quasi-1D Euler duct solver + inlet model (S)
 Files: `cfd/quasi1d.py`, `propulsion/inlet.py`, `tests/test_quasi1d.py`, `tests/test_inlet.py`
 - Finite-volume quasi-1D Euler (HLLC or Roe, MUSCL+minmod, explicit RK2 local
   time-stepping to steady state), given A(x), inflow total conditions, back pressure.
@@ -216,3 +216,4 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
 - T8: baseline 22.0 kg, CG x=1.28 m (full) → 1.31 m (empty); ~0.6 m ahead of delta AC.
 - T4: parasite @ SL M0.95 = 297 N (body 139, wing 100, fin 22, excr 13, base 23). Base Cp const −0.29 (TODO Mach fit); skid/pitot via misc_drag_area.
 - T12: axisym Euler, cone M2 Cp err <0.2% vs Taylor–Maccoll, ~2 s. Forebody-only grid (no base/wake).
+- T11: 58.8 mm inlet @ M1 SL, 0.65 kg/s: MFR 0.575, additive drag 66 N (no cowl-suction credit → pessimistic; T7 should apply lip-suction factor). Ideal capture dia 45–48 mm (pessimistic flow) / ~54 mm at cycle-model flow.
