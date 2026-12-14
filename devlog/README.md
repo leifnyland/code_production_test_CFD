@@ -18,7 +18,7 @@ authority over what, and how all of that maps onto commits, code growth and elap
 | `data/timeline.csv` | Merged timeline: human prompts, agent start/end, commits | generated |
 | `data/hierarchy.md` | Mermaid org chart, lead → workers with model/tokens/cost | generated |
 
-Regenerate: `python3 devlog/collect.py` (run by the lead after each merged wave).
+Regenerate: `uv run python devlog/collect.py` (run by the lead after each merged wave).
 
 ## Power structure
 

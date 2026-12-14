@@ -11,7 +11,7 @@ The applications are the test subjects; `devlog/` is the data.
 ```bash
 uv sync --all-packages      # one environment for every app
 scripts/check.sh            # lint + types + fast tests for all apps
-python3 devlog/collect.py   # refresh telemetry (models, tokens, cost, commits over time)
+uv run python devlog/collect.py   # refresh telemetry (models, tokens, cost, commits over time)
 ```
 
 See [`devlog/README.md`](devlog/README.md) for the power structure and data dictionary.

@@ -330,3 +330,216 @@ timestamp,actor,task,role,model,input,cache_write_5m,cache_write_1h,cache_read,o
 2026-12-13T22:46:43.813Z,lead,orchestration,lead,claude-opus-5-5,2,0,2774,192771,49,0,,0.061734
 2026-12-13T22:47:36.749Z,lead,orchestration,lead,claude-opus-5-5,4,0,727,195594,166,0,Bash,0.048271
 2026-12-13T22:47:38.580Z,lead,orchestration,lead,claude-opus-5-5,2,0,226,196321,190,65,Bash,0.04488
+2026-12-13T22:50:00.825Z,lead,orchestration,lead,claude-opus-5-5,2,0,205,196547,523,39,Bash,0.051417
+2026-12-13T22:50:43.939Z,lead,orchestration,lead,claude-opus-5-5,2,0,1625,196752,1335,16,,0.079058
+2026-12-14T00:14:39.096Z,lead,orchestration,lead,claude-opus-5-5,2,0,32304,24142,260,88,Bash,0.268468
+2026-12-14T00:14:51.797Z,lead,orchestration,lead,claude-opus-5-5,2,0,1611,56446,828,9,,0.040745
+2026-12-14T00:18:11.457Z,lead,orchestration,lead,claude-opus-5-5,4,0,14,58885,188,0,Bash,0.015665
+2026-12-14T00:18:13.782Z,lead,orchestration,lead,claude-opus-5-5,2,0,813,58899,222,0,Bash,0.022732
+2026-12-14T00:18:28.431Z,lead,orchestration,lead,claude-opus-5-5,2,0,452,59712,210,0,Bash,0.019766
+2026-12-14T00:18:31.296Z,lead,orchestration,lead,claude-opus-5-5,2,0,420,60164,171,0,Read|Read,0.018821
+2026-12-14T00:18:35.030Z,lead,orchestration,lead,claude-opus-5-5,4,0,2677,60584,448,237,Bash,0.042509
+2026-12-14T00:19:14.963Z,lead,orchestration,lead,claude-opus-5-5,2,0,584,63261,628,50,,0.029892
+2026-12-14T00:24:42.545Z,lead,orchestration,lead,claude-opus-5-5,4,0,678,63845,1019,724,Bash,0.038589
+2026-12-14T00:25:00.975Z,lead,orchestration,lead,claude-opus-5-5,2,0,3568,64523,1682,1436,Bash,0.075097
+2026-12-14T00:25:04.036Z,lead,orchestration,lead,claude-opus-5-5,4,0,2970,68091,200,52,Bash,0.041394
+2026-12-14T00:25:25.248Z,lead,orchestration,lead,claude-opus-5-5,2,0,631,71061,2228,1428,Bash,0.063828
+2026-12-14T00:25:34.681Z,lead,orchestration,lead,claude-opus-5-5,2,0,2243,71692,2342,0,Agent|Agent|Agent,0.07913
+2026-12-14T00:25:48.556Z,aa89c90fe8c9a9073,T18,worker,claude-haiku-5-5,2,23481,0,0,567,53,Bash|Bash|Bash,0.003219
+2026-12-14T00:25:49.364Z,ade5ac1ca719eb3d1,T16,worker,claude-sonnet-5-5,2,23478,0,0,147,0,Bash,0.060169
+2026-12-14T00:25:49.577Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,23490,0,0,190,0,Bash,0.060629
+2026-12-14T00:25:50.835Z,lead,orchestration,lead,claude-opus-5-5,2,0,3571,73935,305,24,,0.049463
+2026-12-14T00:25:51.454Z,ade5ac1ca719eb3d1,T16,worker,claude-sonnet-5-5,2,8618,0,23478,195,0,Bash,0.025847
+2026-12-14T00:25:51.556Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,7738,0,23490,198,0,Bash,0.023678
+2026-12-14T00:25:51.695Z,aa89c90fe8c9a9073,T18,worker,claude-haiku-5-5,2,24339,0,23481,413,92,Bash,0.003484
+2026-12-14T00:25:53.310Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,1338,0,31228,171,0,Bash,0.008182
+2026-12-14T00:25:56.576Z,ade5ac1ca719eb3d1,T16,worker,claude-sonnet-5-5,2,5421,0,32096,800,528,Bash,0.024766
+2026-12-14T00:26:01.842Z,ade5ac1ca719eb3d1,T16,worker,claude-sonnet-5-5,2,4033,0,37517,560,0,Bash,0.019438
+2026-12-14T00:26:04.053Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,5217,0,32566,4200,1058,Bash,0.058303
+2026-12-14T00:26:13.849Z,ade5ac1ca719eb3d1,T16,worker,claude-sonnet-5-5,2,790,0,41550,1837,1228,Bash,0.024504
+2026-12-14T00:26:18.630Z,ade5ac1ca719eb3d1,T16,worker,claude-sonnet-5-5,2,2536,0,42340,1260,122,Bash,0.023178
+2026-12-14T00:26:22.210Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,4874,0,37783,671,0,Bash,0.022677
+2026-12-14T00:26:27.498Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,1465,0,42657,614,104,Bash,0.014072
+2026-12-14T00:26:29.525Z,aa89c90fe8c9a9073,T18,worker,claude-haiku-5-5,2,2880,0,47820,8379,8135,Read|Bash,0.005028
+2026-12-14T00:26:31.398Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,1121,0,44122,370,32,Bash,0.010919
+2026-12-14T00:26:32.180Z,aa89c90fe8c9a9073,T18,worker,claude-haiku-5-5,2,11248,0,50700,4454,184,Edit|Edit|Write,0.00414
+2026-12-14T00:26:40.312Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,616,0,45243,1086,742,Bash,0.016928
+2026-12-14T00:26:45.005Z,ade5ac1ca719eb3d1,T16,worker,claude-sonnet-5-5,2,1693,0,44876,2295,1681,Bash,0.031674
+2026-12-14T00:26:46.341Z,aa89c90fe8c9a9073,T18,worker,claude-haiku-5-5,2,4760,0,61948,211,0,Bash,0.00132
+2026-12-14T00:26:49.028Z,aa89c90fe8c9a9073,T18,worker,claude-haiku-5-5,2,296,0,66708,393,107,SubagentHandback,0.000901
+2026-12-14T00:26:49.752Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,1329,0,45859,1374,725,Bash,0.021652
+2026-12-14T00:26:50.623Z,lead,orchestration,lead,claude-opus-5-5,4,0,598,77811,292,0,Bash,0.026202
+2026-12-14T00:26:53.845Z,lead,orchestration,lead,claude-opus-5-5,2,0,962,78409,83,0,Read,0.025046
+2026-12-14T00:26:59.726Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,3402,0,47188,1607,530,Bash,0.029298
+2026-12-14T00:26:59.806Z,lead,orchestration,lead,claude-opus-5-5,2,0,1467,79371,789,373,Bash,0.043398
+2026-12-14T00:27:03.093Z,lead,orchestration,lead,claude-opus-5-5,2,0,837,80838,27,0,,0.023412
+2026-12-14T00:27:07.642Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,3087,0,50590,354,164,Bash,0.016321
+2026-12-14T00:27:07.677Z,ade5ac1ca719eb3d1,T16,worker,claude-sonnet-5-5,2,2491,0,46569,1670,1303,Bash,0.027588
+2026-12-14T00:27:10.408Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,656,0,53677,381,55,Bash,0.010822
+2026-12-14T00:27:13.768Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,419,0,54333,400,119,Bash,0.010485
+2026-12-14T00:27:18.493Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,3903,0,54752,436,270,Bash,0.019597
+2026-12-14T00:27:20.184Z,ade5ac1ca719eb3d1,T16,worker,claude-sonnet-5-5,2,1703,0,49060,3435,56,Bash,0.043518
+2026-12-14T00:27:21.113Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,951,0,58655,104,0,Bash,0.009287
+2026-12-14T00:27:31.892Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,757,0,59606,2158,0,Bash,0.029437
+2026-12-14T00:27:33.759Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,2173,0,60363,1360,0,Bash,0.025073
+2026-12-14T00:27:47.848Z,ade5ac1ca719eb3d1,T16,worker,claude-sonnet-5-5,2,3466,0,50763,460,0,SubagentHandback,0.018345
+2026-12-14T00:27:50.035Z,lead,orchestration,lead,claude-opus-5-5,4,0,783,81702,594,158,Bash,0.0345
+2026-12-14T00:27:59.539Z,lead,orchestration,lead,claude-opus-5-5,2,0,1179,82485,403,0,,0.033997
+2026-12-14T00:28:15.230Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,2077,0,62536,223,47,Bash,0.01368
+2026-12-14T00:28:51.288Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,699,0,64613,177,0,Bash,0.009983
+2026-12-14T00:28:54.125Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,337,0,65312,167,0,Bash,0.009048
+2026-12-14T00:28:56.692Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,314,0,65649,171,0,Bash,0.009064
+2026-12-14T00:29:33.755Z,a2f22d3024c6043fc,T15,worker,claude-sonnet-5-5,2,232,0,65963,458,0,SubagentHandback,0.01176
+2026-12-14T00:29:36.613Z,lead,orchestration,lead,claude-opus-5-5,4,0,776,84067,589,186,Bash,0.034817
+2026-12-14T00:30:17.272Z,lead,orchestration,lead,claude-opus-5-5,2,0,1401,84843,1455,295,Agent,0.057285
+2026-12-14T00:30:28.483Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,6454,0,17359,140,0,Bash,0.019275
+2026-12-14T00:30:30.407Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,5339,0,23813,155,0,Bash,0.017283
+2026-12-14T00:30:30.441Z,lead,orchestration,lead,claude-opus-5-5,2,0,1837,86244,329,0,,0.038533
+2026-12-14T00:30:32.475Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,11349,0,29152,224,0,Bash,0.033532
+2026-12-14T00:30:34.489Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,1283,0,40501,201,0,Bash,0.009272
+2026-12-14T00:30:37.049Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,8957,0,41784,447,0,Bash|Bash,0.031045
+2026-12-14T00:30:39.815Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,11117,0,50741,304,96,Bash,0.035911
+2026-12-14T00:31:03.940Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,3589,0,61858,2845,2657,Bash,0.043612
+2026-12-14T00:31:06.039Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,4446,0,65447,3300,0,Bash,0.050664
+2026-12-14T00:31:25.280Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,3315,0,69893,4089,200,Bash,0.056171
+2026-12-14T00:31:48.499Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,4104,0,73208,4391,317,Bash,0.061495
+2026-12-14T00:32:14.846Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,4921,0,77312,850,245,Bash,0.028538
+2026-12-14T00:32:34.638Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,1845,0,82233,612,440,Bash,0.01896
+2026-12-14T00:32:44.946Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,1259,0,84078,2347,101,Bash,0.035029
+2026-12-14T00:32:48.408Z,lead,orchestration,lead,claude-opus-5-5,4,0,155,88410,1356,818,SendMessage,0.046058
+2026-12-14T00:33:10.371Z,lead,orchestration,lead,claude-opus-5-5,2,0,1515,88565,1813,1026,,0.066101
+2026-12-14T00:33:19.865Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,4,3099,0,85337,2249,2089,Bash,0.038779
+2026-12-14T00:33:22.736Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,4515,0,88436,2554,0,Bash,0.045675
+2026-12-14T00:33:38.399Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,2775,0,92951,972,207,Bash,0.025957
+2026-12-14T00:33:44.026Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,987,0,95726,221,62,Bash,0.014254
+2026-12-14T00:33:47.718Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,499,0,96713,272,0,Bash,0.013643
+2026-12-14T00:33:49.971Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,473,0,97212,203,0,Bash,0.012938
+2026-12-14T00:33:51.910Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,441,0,97685,198,0,Bash,0.012855
+2026-12-14T00:33:53.659Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,380,0,98126,100,0,Bash,0.011767
+2026-12-14T00:33:55.376Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,673,0,98506,538,53,Bash,0.016917
+2026-12-14T00:34:40.046Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,1510,0,99179,245,140,Bash,0.016147
+2026-12-14T00:35:04.586Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,316,0,100689,124,0,Bash,0.012103
+2026-12-14T00:35:15.891Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,723,0,101005,637,192,Bash,0.018282
+2026-12-14T00:36:30.878Z,a3333173efd3d39b1,T17,worker,claude-sonnet-5-5,2,1013,0,101728,762,0,SubagentHandback,0.020329
+2026-12-14T00:36:33.121Z,lead,orchestration,lead,claude-opus-5-5,4,0,1102,91893,746,167,Bash,0.042131
+2026-12-14T00:37:16.845Z,lead,orchestration,lead,claude-opus-5-5,2,0,1318,92995,227,14,Bash,0.033691
+2026-12-14T00:37:23.085Z,lead,orchestration,lead,claude-opus-5-5,2,0,1388,94313,729,476,Bash,0.044555
+2026-12-14T00:37:31.690Z,lead,orchestration,lead,claude-opus-5-5,2,0,896,95701,906,0,Bash,0.044436
+2026-12-14T00:38:12.396Z,lead,orchestration,lead,claude-opus-5-5,2,0,1086,96597,2255,117,Bash,0.073115
+2026-12-14T00:38:41.128Z,lead,orchestration,lead,claude-opus-5-5,2,0,2992,97683,3689,1238,Bash,0.117261
+2026-12-14T00:39:40.546Z,lead,orchestration,lead,claude-opus-5-5,2,0,3781,100675,319,0,Bash,0.056771
+2026-12-14T00:40:20.381Z,lead,orchestration,lead,claude-opus-5-5,2,0,543,104456,1455,107,Agent|Agent,0.054343
+2026-12-14T00:40:32.377Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,6057,0,17359,175,0,Bash,0.018632
+2026-12-14T00:40:32.507Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,5929,0,17359,161,0,Bash,0.018172
+2026-12-14T00:40:34.389Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,4656,0,23288,164,0,Bash,0.015613
+2026-12-14T00:40:34.800Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,4369,0,23416,283,0,Bash,0.016098
+2026-12-14T00:40:36.702Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,1380,0,27944,249,0,Bash,0.008738
+2026-12-14T00:40:36.846Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,3508,0,27785,271,0,Bash,0.014262
+2026-12-14T00:40:38.134Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,7895,0,31293,204,46,Bash,0.024911
+2026-12-14T00:40:39.613Z,lead,orchestration,lead,claude-opus-5-5,2,0,2258,104999,1011,0,,0.059292
+2026-12-14T00:40:50.700Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,3349,0,29324,1654,1487,Bash,0.027849
+2026-12-14T00:42:51.257Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,2727,0,32673,17347,14209,Bash,0.183559
+2026-12-14T00:43:09.891Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,17400,0,35400,261,55,Bash,0.049654
+2026-12-14T00:43:17.675Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,291,0,52800,6589,753,Bash,0.071901
+2026-12-14T00:43:19.736Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,5353,0,39188,24384,19366,Bash,0.261145
+2026-12-14T00:43:46.838Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,24457,0,44541,4326,9,Bash,0.108861
+2026-12-14T00:43:52.032Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,6910,0,53091,888,355,Bash,0.031468
+2026-12-14T00:44:12.150Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,5606,0,68998,176,128,bash,0.022679
+2026-12-14T00:44:15.308Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,232,0,74604,377,0,Bash,0.011814
+2026-12-14T00:44:18.667Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,781,0,74836,813,299,Bash,0.01757
+2026-12-14T00:44:29.148Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,961,0,75617,5205,748,Bash,0.062018
+2026-12-14T00:44:55.157Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,6819,0,76578,485,90,Bash,0.029559
+2026-12-14T00:45:03.508Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,712,0,83397,1003,243,Bash,0.020154
+2026-12-14T00:45:03.922Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,1514,0,60001,1794,737,Bash,0.027729
+2026-12-14T00:45:12.243Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,1229,0,84109,959,36,Bash,0.021077
+2026-12-14T00:45:18.267Z,aa1cde2549d968658,I2 diffuser matching drag,worker,claude-sonnet-5-5,2,1002,0,85338,698,24,SubagentHandback,0.018023
+2026-12-14T00:45:25.231Z,lead,orchestration,lead,claude-opus-5-5,4,0,1009,108268,509,248,,0.039922
+2026-12-14T00:45:42.874Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,2256,0,61515,615,304,Bash,0.017945
+2026-12-14T00:45:59.639Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,754,0,63771,836,716,Bash,0.016626
+2026-12-14T00:46:03.665Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,3016,0,64525,718,261,Bash,0.021177
+2026-12-14T00:46:10.330Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,802,0,67541,603,256,Bash,0.014793
+2026-12-14T00:46:15.159Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,662,0,68343,3736,149,Bash,0.045853
+2026-12-14T00:46:36.305Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,4695,0,69005,209,0,Bash,0.020732
+2026-12-14T00:46:39.607Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,321,0,73700,246,0,Bash,0.010637
+2026-12-14T00:46:58.675Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,739,0,74021,447,202,Bash,0.013724
+2026-12-14T00:47:18.249Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,977,0,74760,414,53,Bash,0.014063
+2026-12-14T00:47:28.144Z,lead,orchestration,lead,claude-opus-5-5,4,0,565,109788,1144,269,Agent,0.049374
+2026-12-14T00:47:36.947Z,lead,orchestration,lead,claude-opus-5-5,2,0,1531,110353,166,0,,0.037647
+2026-12-14T00:47:36.984Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,6112,0,17359,190,0,Bash,0.01892
+2026-12-14T00:47:39.049Z,lead,orchestration,lead,claude-opus-5-5,4,0,7,112050,143,75,,0.025342
+2026-12-14T00:47:39.097Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,13271,0,23471,209,0,Bash,0.037619
+2026-12-14T00:47:39.416Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,587,0,75737,1074,104,SubagentHandback,0.019785
+2026-12-14T00:47:46.386Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,6720,0,36742,916,725,Bash,0.029638
+2026-12-14T00:47:49.239Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,3586,0,43462,1554,108,Bash,0.028855
+2026-12-14T00:47:51.201Z,lead,orchestration,lead,claude-opus-5-5,4,0,1308,112202,977,604,Bash,0.05246
+2026-12-14T00:47:58.658Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,1569,0,47048,2850,74,Bash,0.037131
+2026-12-14T00:48:01.267Z,lead,orchestration,lead,claude-opus-5-5,2,0,1967,113510,1183,384,SendMessage,0.062106
+2026-12-14T00:48:08.151Z,lead,orchestration,lead,claude-opus-5-5,2,0,1274,115477,630,130,Bash,0.045895
+2026-12-14T00:48:13.985Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,1740,0,76324,1008,766,Bash,0.022066
+2026-12-14T00:48:16.194Z,lead,orchestration,lead,claude-opus-5-5,2,0,792,116751,391,0,,0.037514
+2026-12-14T00:48:16.718Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,2880,0,48617,1218,453,Bash,0.024246
+2026-12-14T00:48:22.170Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,3369,0,78064,4008,677,Bash,0.056313
+2026-12-14T00:48:44.059Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,4207,0,81433,1988,582,Bash,0.038545
+2026-12-14T00:48:52.363Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,2627,0,85640,1502,0,Bash,0.030155
+2026-12-14T00:48:59.426Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,1325,0,51497,661,189,Bash,0.015076
+2026-12-14T00:49:01.974Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,1622,0,88267,732,122,Bash,0.020206
+2026-12-14T00:49:12.080Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,1416,0,89889,159,48,Bash,0.014123
+2026-12-14T00:49:16.483Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,662,0,91305,219,41,Bash,0.012979
+2026-12-14T00:50:07.218Z,a09464b3de583c41f,I1 inlet shock system,worker,claude-sonnet-5-5,2,306,0,91967,848,0,SubagentHandback,0.018446
+2026-12-14T00:50:10.165Z,lead,orchestration,lead,claude-opus-5-5,4,0,1181,117934,941,250,Bash,0.051871
+2026-12-14T00:50:25.609Z,lead,orchestration,lead,claude-opus-5-5,2,0,1759,119115,1187,151,Agent,0.061643
+2026-12-14T00:50:33.380Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,920,0,52822,2511,836,Bash,0.032696
+2026-12-14T00:50:35.393Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,6316,0,17359,196,0,Bash,0.01949
+2026-12-14T00:50:36.894Z,lead,orchestration,lead,claude-opus-5-5,2,0,1566,120874,318,0,,0.043071
+2026-12-14T00:50:37.349Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,9082,0,23675,168,0,Bash,0.026756
+2026-12-14T00:50:42.561Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,3171,0,53742,1251,0,Bash,0.025816
+2026-12-14T00:50:50.485Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,1779,0,56913,137,0,Bash,0.011513
+2026-12-14T00:50:52.559Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,692,0,58692,139,0,Bash,0.008993
+2026-12-14T00:51:04.413Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,9854,0,32757,3464,3088,Bash,0.062555
+2026-12-14T00:51:29.314Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,5114,0,42611,8217,2734,Bash,0.09922
+2026-12-14T00:51:38.987Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,211,0,59384,267,0,Bash,0.00914
+2026-12-14T00:51:58.684Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,8526,0,47725,198,0,Bash,0.028071
+2026-12-14T00:52:01.522Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,447,0,56251,174,44,Bash,0.008487
+2026-12-14T00:52:03.287Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,463,0,56698,168,0,Bash,0.008511
+2026-12-14T00:52:23.064Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,1411,0,57161,1546,930,Bash,0.024708
+2026-12-14T00:52:33.698Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,1773,0,58572,2195,520,Bash,0.032244
+2026-12-14T00:52:45.583Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,2835,0,60345,584,0,Bash,0.018966
+2026-12-14T00:52:56.086Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,629,0,63180,439,0,Bash,0.012285
+2026-12-14T00:52:59.963Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,560,0,63809,148,0,Bash,0.009265
+2026-12-14T00:53:12.492Z,a1b5998296f62e414,I3 variable inlet geometry,worker,claude-sonnet-5-5,2,1021,0,64369,650,0,SubagentHandback,0.015493
+2026-12-14T00:53:15.639Z,lead,orchestration,lead,claude-opus-5-5,4,0,989,122758,717,248,Bash,0.04682
+2026-12-14T00:53:27.362Z,lead,orchestration,lead,claude-opus-5-5,2,0,1294,123747,914,0,Agent,0.053389
+2026-12-14T00:53:28.488Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,23624,0,0,298,99,Bash,0.003102
+2026-12-14T00:53:30.318Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,5231,0,23624,272,78,Bash,0.001026
+2026-12-14T00:53:31.995Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,2627,0,28855,507,0,Bash|Bash|Bash|Bash,0.000871
+2026-12-14T00:53:32.089Z,lead,orchestration,lead,claude-opus-5-5,2,0,1290,125041,533,0,,0.045996
+2026-12-14T00:53:34.683Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,22439,0,31482,419,100,Bash,0.003329
+2026-12-14T00:53:38.903Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,2839,0,53921,811,516,Bash,0.0013
+2026-12-14T00:53:43.236Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,562,0,59595,133,0,Bash,0.008698
+2026-12-14T00:53:44.625Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,330,0,60157,53,0,Monitor,0.007375
+2026-12-14T00:53:46.371Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,631,0,60487,305,54,Bash,0.01068
+2026-12-14T00:54:22.959Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,3227,0,56760,10141,9142,Bash,0.006042
+2026-12-14T00:54:55.284Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,11306,0,59987,6737,5870,Bash,0.005382
+2026-12-14T00:56:50.835Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,1091,0,61118,124,0,Bash,0.010083
+2026-12-14T00:56:54.121Z,a73d131ac26cf4e44,S1 multi-Mach area-rule optimiser,worker,claude-sonnet-5-5,2,210,0,62209,834,303,SubagentHandback,0.01509
+2026-12-14T00:56:58.290Z,lead,orchestration,lead,claude-opus-5-5,4,0,857,126864,491,25,Bash,0.042065
+2026-12-14T00:57:40.114Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,7639,0,71293,41877,36517,Bash,0.022607
+2026-12-14T00:57:53.105Z,lead,orchestration,lead,claude-opus-5-5,2,0,1106,127721,470,391,,0.0438
+2026-12-14T00:58:02.152Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,41907,0,78932,3972,932,Bash,0.008014
+2026-12-14T00:58:12.079Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,4003,0,120839,2260,14,Bash,0.002839
+2026-12-14T00:58:21.799Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,2291,0,124842,4938,429,Bash,0.004004
+2026-12-14T00:58:37.641Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,4969,0,127133,1150,199,Bash,0.002468
+2026-12-14T00:58:45.929Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,2158,0,132102,1978,772,Bash,0.00258
+2026-12-14T00:59:02.934Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,4508,0,134260,2129,1698,Bash,0.002971
+2026-12-14T00:59:09.889Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,2282,0,138768,1540,603,Bash,0.002443
+2026-12-14T00:59:17.052Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,1677,0,141050,126,0,Read,0.001683
+2026-12-14T00:59:22.112Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,1005,0,142727,5417,954,Bash,0.004262
+2026-12-14T00:59:37.335Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,6505,0,143732,199,33,Bash,0.00235
+2026-12-14T00:59:39.391Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,467,0,150237,834,128,Bash,0.001978
+2026-12-14T00:59:43.063Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,1819,0,150704,811,134,Bash,0.00214
+2026-12-14T00:59:56.724Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,1493,0,152523,852,413,Bash,0.002138
+2026-12-14T01:00:08.758Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,921,0,154016,478,154,Bash,0.001894
+2026-12-14T01:00:17.371Z,a208812a81bc28033,I4 inletlab CLI plots exports,worker,claude-haiku-5-5,2,868,0,154937,1571,1120,SubagentHandback,0.002444
+2026-12-14T01:00:26.485Z,lead,orchestration,lead,claude-opus-5-5,4,0,770,129297,1050,666,Bash,0.053035
+2026-12-14T01:01:27.626Z,lead,orchestration,lead,claude-opus-5-5,2,0,1962,130067,1833,202,Bash,0.078377
+2026-12-14T01:01:44.799Z,lead,orchestration,lead,claude-opus-5-5,2,0,2658,132029,451,174,Bash,0.056698

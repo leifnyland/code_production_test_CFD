@@ -1,61 +1,61 @@
 {
-  "generated": "2026-12-13T22:50:04.554423+00:00",
+  "generated": "2026-12-14T01:01:51.456622+00:00",
   "sessions": [
     "a337fb89-37f5-43ac-b1fd-ef5c53e1f70b"
   ],
-  "wall_clock_hours": 1.0,
-  "human_prompts": 17,
-  "agents_spawned": 14,
-  "commits": 12,
+  "wall_clock_hours": 3.24,
+  "human_prompts": 34,
+  "agents_spawned": 23,
+  "commits": 24,
   "per_model": {
     "claude-opus-5-5": {
-      "input": 172.0,
+      "input": 316.0,
       "cache_write_5m": 0.0,
-      "cache_write_1h": 171365.0,
-      "cache_read": 6978208.0,
-      "output": 62907.0,
-      "thinking": 19066.0,
-      "cost_usd": 4.0254,
-      "calls": 68.0,
-      "total_tokens": 7212652.0
+      "cache_write_1h": 276490.0,
+      "cache_read": 12292650.0,
+      "output": 108611.0,
+      "thinking": 31961.0,
+      "cost_usd": 6.8439,
+      "calls": 123.0,
+      "total_tokens": 12678067.0
     },
     "claude-haiku-5-5": {
-      "input": 152.0,
-      "cache_write_5m": 404724.0,
+      "input": 210.0,
+      "cache_write_5m": 627533.0,
       "cache_write_1h": 0.0,
-      "cache_read": 4129794.0,
-      "output": 200986.0,
-      "thinking": 111064.0,
-      "cost_usd": 0.1924,
-      "calls": 75.0,
-      "total_tokens": 4735656.0
+      "cache_read": 6753175.0,
+      "output": 304720.0,
+      "thinking": 179540.0,
+      "cost_usd": 0.2984,
+      "calls": 104.0,
+      "total_tokens": 7685638.0
     },
     "claude-sonnet-5-5": {
-      "input": 386.0,
-      "cache_write_5m": 602184.0,
+      "input": 646.0,
+      "cache_write_5m": 1044976.0,
       "cache_write_1h": 0.0,
-      "cache_read": 13590100.0,
-      "output": 296228.0,
-      "thinking": 124578.0,
-      "cost_usd": 5.8275,
-      "calls": 188.0,
-      "total_tokens": 14488898.0
+      "cache_read": 21007779.0,
+      "output": 474064.0,
+      "thinking": 193065.0,
+      "cost_usd": 9.4552,
+      "calls": 317.0,
+      "total_tokens": 22527465.0
     }
   },
   "share_of_tokens": {
-    "claude-opus-5-5": 0.2728,
-    "claude-haiku-5-5": 0.1791,
-    "claude-sonnet-5-5": 0.548
+    "claude-opus-5-5": 0.2956,
+    "claude-haiku-5-5": 0.1792,
+    "claude-sonnet-5-5": 0.5252
   },
   "share_of_cost": {
-    "claude-opus-5-5": 0.4007,
-    "claude-haiku-5-5": 0.0192,
-    "claude-sonnet-5-5": 0.5801
+    "claude-opus-5-5": 0.4123,
+    "claude-haiku-5-5": 0.018,
+    "claude-sonnet-5-5": 0.5697
   },
-  "api_equivalent_cost_usd": 10.05,
-  "src_code_lines": 4639,
-  "test_code_lines": 1737,
-  "tests": 180,
-  "usd_per_100_src_lines": 0.217,
+  "api_equivalent_cost_usd": 16.6,
+  "src_code_lines": 6992,
+  "test_code_lines": 2572,
+  "tests": 264,
+  "usd_per_100_src_lines": 0.237,
   "pricing_note": "API list prices; cache-write multipliers and Haiku cache-read are estimates. Subscription plans are not billed per token."
 }

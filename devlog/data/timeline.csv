@@ -56,3 +56,50 @@ timestamp,kind,who,detail
 2026-12-13T22:44:35.269Z,user_prompt,human,
 2026-12-13T22:44:41+00:00,commit,lead,7ae0f81 T10 v2: convex QP area-rule optimiser with Mach-plane linearisation (+273/-7)
 2026-12-13T22:44:55.231000+00:00,agent_end,claude-sonnet-5-5,T10 67646 out-tok $1.7471
+2026-12-13T22:50:04+00:00,commit,lead,f9e7cf4 devlog: refresh telemetry after plan completion (+109/-39)
+2026-12-14T00:14:21.074Z,user_prompt,human,
+2026-12-14T00:14:37.489Z,user_prompt,human,
+2026-12-14T00:18:09.377Z,user_prompt,human,
+2026-12-14T00:18:36+00:00,commit,lead,"90ef955 Add baseline plots (thrust/drag band, M1.0/M1.04 area curves) (+0/-0)"
+2026-12-14T00:24:33.791Z,user_prompt,human,
+2026-12-14T00:25:48.556000+00:00,agent_start,claude-haiku-5-5,T18 T18 design plots
+2026-12-14T00:25:49.364000+00:00,agent_start,claude-sonnet-5-5,T16 T16 OpenVSP reconciliation
+2026-12-14T00:25:49.577000+00:00,agent_start,claude-sonnet-5-5,T15 T15 propulsion realism
+2026-12-14T00:26:49.028000+00:00,agent_end,claude-haiku-5-5,T18 14417 out-tok $0.0181
+2026-12-14T00:26:50.034Z,user_prompt,human,
+2026-12-14T00:27:02+00:00,commit,lead,"2f1c854 T18: layout, drag-breakdown, area-compare and CFD-field plots (+203/-0)"
+2026-12-14T00:27:47.848000+00:00,agent_end,claude-sonnet-5-5,T16 12659 out-tok $0.299
+2026-12-14T00:27:47.861Z,user_prompt,human,
+2026-12-14T00:27:55+00:00,commit,lead,e43f56b T16: reconcile wave drag with design-notes OpenVSP study (+231/-0)
+2026-12-14T00:29:33.755000+00:00,agent_end,claude-sonnet-5-5,T15 16870 out-tok $0.4409
+2026-12-14T00:29:34.314Z,user_prompt,human,
+2026-12-14T00:29:40+00:00,commit,lead,c952163 T15: fixed-area nozzle cycle model; multi-engine resolver (+179/-37)
+2026-12-14T00:30:28.483000+00:00,agent_start,claude-sonnet-5-5,T17 T17 design loop and trade
+2026-12-14T00:32:39.539Z,user_prompt,human,
+2026-12-14T00:36:30.878000+00:00,agent_end,claude-sonnet-5-5,T17 28980 out-tok $0.7004
+2026-12-14T00:36:31.041Z,user_prompt,human,
+2026-12-14T00:36:38+00:00,commit,lead,"786fa2a T17: design loop, trade map with twin-engine packaging, HTML report (+807/-0)"
+2026-12-14T00:39:40+00:00,commit,lead,"5333d42 Restructure into multi-app swarm testbed: apps/sonicrc, apps/inletlab scaffold (+374/-159)"
+2026-12-14T00:40:32.377000+00:00,agent_start,claude-sonnet-5-5,I2 diffuser matching drag I2 diffuser matching drag
+2026-12-14T00:40:32.507000+00:00,agent_start,claude-sonnet-5-5,I1 inlet shock system I1 inlet shock system
+2026-12-14T00:45:18.267000+00:00,agent_end,claude-sonnet-5-5,I2 diffuser matching drag 39359 out-tok $0.6468
+2026-12-14T00:45:22.138Z,user_prompt,human,
+2026-12-14T00:47:25.015Z,user_prompt,human,
+2026-12-14T00:47:36.984000+00:00,agent_start,claude-sonnet-5-5,S1 multi-Mach area-rule optimiser S1 multi-Mach area-rule optimiser
+2026-12-14T00:47:38.078Z,user_prompt,human,
+2026-12-14T00:47:45.042Z,user_prompt,human,
+2026-12-14T00:48:12+00:00,commit,lead,"e709feb inletlab I2: diffuser, terminal shock, engine matching, additive/spillage/cowl drag (+709/-0)"
+2026-12-14T00:50:07.218000+00:00,agent_end,claude-sonnet-5-5,I1 inlet shock system 48469 out-tok $0.8429
+2026-12-14T00:50:07.434Z,user_prompt,human,
+2026-12-14T00:50:23+00:00,commit,lead,8613bbf inletlab I1: external shock systems; fix sonicrc cone detachment (+721/-36)
+2026-12-14T00:50:35.393000+00:00,agent_start,claude-sonnet-5-5,I3 variable inlet geometry I3 variable inlet geometry
+2026-12-14T00:53:12.492000+00:00,agent_end,claude-sonnet-5-5,I3 variable inlet geometry 18147 out-tok $0.3661
+2026-12-14T00:53:12.613Z,user_prompt,human,
+2026-12-14T00:53:19+00:00,commit,lead,"43affc8 inletlab I3: variable geometry (spike/cowl/ramp/blow-in doors), schedule optimiser (+334/-10)"
+2026-12-14T00:53:28.488000+00:00,agent_start,claude-haiku-5-5,I4 inletlab CLI plots exports I4 inletlab CLI plots exports
+2026-12-14T00:56:54.121000+00:00,agent_end,claude-sonnet-5-5,S1 multi-Mach area-rule optimiser 13352 out-tok $0.3316
+2026-12-14T00:56:57.514Z,user_prompt,human,
+2026-12-14T00:57:46+00:00,commit,lead,82c7e23 sonicrc S1: multi-Mach area-rule optimisation (default M1.0/1.04/1.1/1.2) (+202/-68)
+2026-12-14T01:00:17.371000+00:00,agent_end,claude-haiku-5-5,I4 inletlab CLI plots exports 89317 out-tok $0.0879
+2026-12-14T01:00:18.919Z,user_prompt,human,
+2026-12-14T01:01:40+00:00,commit,lead,"7c8e6ce inletlab I4: CLI (analyze/map/schedule/export), configs, plots, STL/CSV; plans + devlog (+868/-8)"

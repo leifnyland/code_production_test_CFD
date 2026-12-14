@@ -17,4 +17,13 @@ graph TD
   L --> afd30e1c["T10<br/>claude-sonnet-5-5<br/>67,646 out-tok · $1.75"]
   L --> a225f2b5["T9<br/>claude-sonnet-5-5<br/>27,950 out-tok · $0.50"]
   L --> a04671b6["T14<br/>claude-sonnet-5-5<br/>20,989 out-tok · $0.51"]
+  L --> aa89c90f["T18<br/>claude-haiku-5-5<br/>14,417 out-tok · $0.02"]
+  L --> ade5ac1c["T16<br/>claude-sonnet-5-5<br/>12,659 out-tok · $0.30"]
+  L --> a2f22d30["T15<br/>claude-sonnet-5-5<br/>16,870 out-tok · $0.44"]
+  L --> a3333173["T17<br/>claude-sonnet-5-5<br/>28,980 out-tok · $0.70"]
+  L --> aa1cde25["I2 diffuser matching drag<br/>claude-sonnet-5-5<br/>39,359 out-tok · $0.65"]
+  L --> a09464b3["I1 inlet shock system<br/>claude-sonnet-5-5<br/>48,469 out-tok · $0.84"]
+  L --> a73d131a["S1 multi-Mach area-rule optimiser<br/>claude-sonnet-5-5<br/>13,352 out-tok · $0.33"]
+  L --> a1b59982["I3 variable inlet geometry<br/>claude-sonnet-5-5<br/>18,147 out-tok · $0.37"]
+  L --> a208812a["I4 inletlab CLI plots exports<br/>claude-haiku-5-5<br/>89,317 out-tok · $0.09"]
 ```

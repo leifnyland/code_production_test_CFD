@@ -7,7 +7,7 @@ lives in its own folder under `apps/` with its own `CLAUDE.md`, `pyproject.toml`
 ## Layout
 - `apps/sonicrc/`  supersonic RC jet conceptual-design toolkit
 - `apps/inletlab/` supersonic/transonic inlet design tool (fixed and variable geometry)
-- `devlog/`        telemetry collector + data (`python3 devlog/collect.py`), lead event log
+- `devlog/`        telemetry collector + data (`uv run python devlog/collect.py`), lead event log
 - `scripts/check.sh [app...]` the gate (ruff, mypy, fast pytest) per app; pre-commit runs it on all
 
 ## Workspace
