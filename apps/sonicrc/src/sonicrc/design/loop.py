@@ -131,15 +131,30 @@ def design_point(
     mach: float = 1.04,
     alt: float = 0.0,
     optimise: bool = True,
+    machs: Sequence[float] | None = None,
+    weights: Sequence[float] | None = None,
 ) -> DesignResult:
-    """Run the design loop once and analyse the result (a few tens of seconds)."""
+    """Run the design loop once and analyse the result (a few tens of seconds).
+
+    ``machs``/``weights``: multi-point body optimisation (see ``optimize_body``); ``None`` is
+    the single-point optimisation at ``mach``.
+    """
     ac = with_wing_apex(aircraft, wing_apex) if wing_apex is not None else aircraft
     apex = ac.wing("wing").x_apex
     opt: AreaRuleResult | None = None
     if optimise:
-        opt = optimize_body(ac, mach, alt)
+        opt = optimize_body(ac, mach, alt, machs=machs, weights=weights)
         # Never accept a body worse than the input (the envelope can force a worse start).
-        if opt.drag_after_n <= opt.drag_before_n:
+        if opt.dq_before and machs is not None:
+            w = [1.0] * len(machs) if weights is None else list(weights)
+            rel = sum(
+                wk * opt.dq_after[float(m)] / opt.dq_before[float(m)]
+                for m, wk in zip(machs, w, strict=True)
+            )
+            better = rel <= sum(w)
+        else:
+            better = opt.drag_after_n <= opt.drag_before_n
+        if better:
             ac = opt.aircraft
     x_np = neutral_point_x(ac, mach)
     target_x = x_np - target_sm_mac * ac.ref_length

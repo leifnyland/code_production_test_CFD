@@ -142,3 +142,36 @@ def test_qp_not_worse_than_slsqp() -> None:
     qp = optimize_body(ac)
     sl = optimize_body(ac, method="slsqp", max_iter=25)
     assert qp.drag_after_n <= sl.drag_after_n * 1.001
+
+
+def test_single_mach_set_matches_default_call() -> None:
+    """machs=[M] with weight 1 is the same problem as the legacy single-Mach call."""
+    ac = load_aircraft(BASELINE)
+    kw = {"n_ctrl": 30, "n_x": 121, "n_theta": 6, "n_iter_lin": 1}
+    a = optimize_body(ac, 1.04, **kw)
+    b = optimize_body(ac, 1.04, machs=[1.04], weights=[1.0], **kw)
+    assert b.drag_after_n == pytest.approx(a.drag_after_n, rel=1e-9)
+    assert list(b.dq_after) == [1.04]
+
+
+def test_multipoint_rejects_bad_weights_and_slsqp() -> None:
+    """Weights must match machs; multi-Mach is QP-only."""
+    ac = load_aircraft(BASELINE)
+    with pytest.raises(ValueError):
+        optimize_body(ac, machs=[1.0, 1.1], weights=[1.0])
+    with pytest.raises(ValueError):
+        optimize_body(ac, machs=[1.0, 1.1], method="slsqp")
+
+
+@pytest.mark.slow
+def test_multipoint_no_worse_than_baseline_at_every_mach() -> None:
+    """Weighted 1.0/1.04/1.1/1.2 body beats baseline at each Mach (apex 1.35); the M1.04
+    point design is worse than baseline at M1.0 (the artefact this fixes)."""
+    ac = with_wing_apex(load_aircraft(BASELINE), 1.35)
+    ms, ws = [1.0, 1.04, 1.1, 1.2], [0.4, 0.3, 0.2, 0.1]
+    multi = optimize_body(ac, 1.04, machs=ms, weights=ws)
+    single = optimize_body(ac, 1.04)
+    for m in ms:
+        base = harris_wave_drag(ac, m).d_over_q
+        assert harris_wave_drag(multi.aircraft, m).d_over_q <= base * 1.001
+    assert harris_wave_drag(single.aircraft, 1.0).d_over_q > harris_wave_drag(ac, 1.0).d_over_q

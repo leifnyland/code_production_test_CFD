@@ -76,6 +76,19 @@ def cmd_area_rule(args: argparse.Namespace) -> int:
     return 0
 
 
+def _mach_set(args: argparse.Namespace) -> tuple[list[float], list[float]]:
+    """(machs, weights) from ``--machs``/``--weights``; default is the multi-point set."""
+    from sonicrc.optimize.area_rule import DEFAULT_MACHS
+
+    if not args.machs:
+        return list(DEFAULT_MACHS), list(DEFAULT_MACHS.values())
+    machs = [float(v) for v in args.machs.split(",")]
+    weights = [float(v) for v in args.weights.split(",")] if args.weights else [1.0] * len(machs)
+    if len(weights) != len(machs):
+        raise SystemExit("--weights must have one value per --machs entry")
+    return machs, weights
+
+
 def cmd_optimize(args: argparse.Namespace) -> int:
     """Area-rule body optimisation (and optional wing apex sweep); writes the new TOML."""
     from sonicrc.optimize.area_rule import optimize_body
@@ -90,12 +103,15 @@ def cmd_optimize(args: argparse.Namespace) -> int:
         best = best_wing_position(pts)
         print(f"best apex {best.x_apex:.3f} m")
         ac = best.aircraft
-    res = optimize_body(ac, args.mach, args.alt)
+    machs, weights = _mach_set(args)
+    res = optimize_body(ac, args.mach, args.alt, machs=machs, weights=weights)
     print(
         f"Wave drag M{res.mach:.2f}: before {res.drag_before_n:.1f} N, start "
         f"{res.drag_start_n:.1f} N, after {res.drag_after_n:.1f} N "
         f"(Sears-Haack floor {res.sears_haack_n:.1f} N); success={res.success}"
     )
+    for m in res.dq_after:
+        print(f"  M{m:.2f}: D/q {res.dq_before[m]:.5f} -> {res.dq_after[m]:.5f} m^2")
     Path(args.out).write_text(dump_aircraft(res.aircraft), encoding="utf-8")
     print(f"optimised config written to {args.out}")
     return 0
@@ -113,6 +129,7 @@ def cmd_design(args: argparse.Namespace) -> int:
 
     ac = _load(args.config)
     movable = tuple(args.movable.split(","))
+    machs, weights = _mach_set(args)
     res = design_point(
         ac,
         wing_apex=args.apex,
@@ -121,6 +138,8 @@ def cmd_design(args: argparse.Namespace) -> int:
         mach=args.mach,
         alt=args.alt,
         optimise=not args.no_optimise,
+        machs=machs,
+        weights=weights,
     )
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -309,6 +328,12 @@ def build_parser() -> argparse.ArgumentParser:
     o.add_argument("--out", required=True, help="output TOML")
     o.add_argument("--mach", type=float, default=1.04)
     o.add_argument("--alt", type=float, default=0.0)
+    o.add_argument(
+        "--machs",
+        help="comma-separated Mach set for the body optimisation "
+        "(default 1.0,1.04,1.1,1.2 weighted 0.4,0.3,0.2,0.1)",
+    )
+    o.add_argument("--weights", help="comma-separated weights, one per --machs (default equal)")
     o.add_argument("--sweep", help="comma-separated wing apex x [m] to sweep first")
 
     d = add("design", cmd_design, "design loop: wing move, body optimisation, CG balance")
@@ -318,6 +343,12 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--movable", default="battery,avionics,fuel,ballast", help="item names")
     d.add_argument("--mach", type=float, default=1.04)
     d.add_argument("--alt", type=float, default=0.0)
+    d.add_argument(
+        "--machs",
+        help="comma-separated Mach set for the body optimisation "
+        "(default 1.0,1.04,1.1,1.2 weighted 0.4,0.3,0.2,0.1)",
+    )
+    d.add_argument("--weights", help="comma-separated weights, one per --machs (default equal)")
     d.add_argument("--no-optimise", action="store_true", help="skip the body optimisation")
 
     t = add("trade", cmd_trade, "engine/altitude/size feasibility trade")

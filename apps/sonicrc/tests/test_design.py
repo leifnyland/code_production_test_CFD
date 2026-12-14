@@ -111,3 +111,15 @@ def test_twin_body_packs_two_engines() -> None:
     lip = twin.body.radius_pts[0]
     assert math.pi * lip**2 >= twin.flow_through.inlet_area
     assert twin.total_mass() > scale_engine_count(ac, "2xP350-PRO-S").total_mass()
+
+
+@pytest.mark.slow
+def test_design_point_multipoint_keeps_m1_deficit_below_baseline() -> None:
+    """Multi-point design at apex 1.35 does not worsen the M1.0 raw thrust deficit."""
+    ac = load_aircraft(BASELINE)
+    base = design_point(ac, wing_apex=1.35, optimise=False)
+    res = design_point(
+        ac, wing_apex=1.35, machs=[1.0, 1.04, 1.1, 1.2], weights=[0.4, 0.3, 0.2, 0.1]
+    )
+    assert res.deficit_m1_worst_N <= base.deficit_m1_worst_N + 1.0
+    assert res.optimisation is not None and set(res.optimisation.dq_after) == {1.0, 1.04, 1.1, 1.2}

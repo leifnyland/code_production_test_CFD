@@ -13,7 +13,7 @@ span strips, coarse x grid, stream-tube cut cached); results are re-evaluated wi
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -72,6 +72,12 @@ class AreaRuleResult:
     s_after: FloatArray
     success: bool
     n_iter: int
+    # per-Mach D/q (m^2) before / after, keyed by Mach (multi-point set; single entry otherwise)
+    dq_before: dict[float, float] = field(default_factory=dict)
+    dq_after: dict[float, float] = field(default_factory=dict)
+
+
+DEFAULT_MACHS: dict[float, float] = {1.0: 0.4, 1.04: 0.3, 1.1: 0.2, 1.2: 0.1}
 
 
 def default_envelope(aircraft: Aircraft) -> list[tuple[float, float]]:
@@ -154,8 +160,18 @@ def optimize_body(
     n_x: int = 201,
     n_theta: int = 16,
     n_iter_lin: int = 2,
+    machs: Sequence[float] | None = None,
+    weights: Sequence[float] | None = None,
+    smooth: float = 1e-3,
 ) -> AreaRuleResult:
     """Minimise wave drag over aft body shape; returns the updated Aircraft and curves.
+
+    Multi-point (``method="qp"`` only): ``machs`` with ``weights`` (default equal; normalised)
+    minimises sum_k w_k * (D/q)_k / (D/q)_k,start, a sum of convex quadratics, so still convex.
+    ``mach`` is then only the reported/primary Mach (``drag_*_n`` are at ``mach``; per-Mach
+    values are in ``dq_before``/``dq_after``).  ``machs=None`` is the single-point call at
+    ``mach``.  ``smooth`` weights the second-difference curvature penalty on node areas.
+    Use ``DEFAULT_MACHS`` for a robust transonic set.
 
     ``method="qp"`` (default): convex QP in the body areas at ``n_ctrl`` (default 60) nodes,
     linearised about the current body (``n_iter_lin`` re-linearisations; ``n_x``/``n_theta``
@@ -170,10 +186,19 @@ def optimize_body(
     ``stages``: (n_theta, n_x, n_span, n_modes) of successive objective fidelities.
     """
     if method == "qp":
+        if machs is None:
+            mset = {float(mach): 1.0}
+        else:
+            w = [1.0] * len(machs) if weights is None else [float(v) for v in weights]
+            if len(w) != len(machs) or min(w) < 0.0 or sum(w) <= 0.0:
+                raise ValueError("weights must match machs, be >= 0 and not all zero")
+            mset = {float(m): v / sum(w) for m, v in zip(machs, w, strict=True)}
         return _optimize_qp(
             aircraft, mach, altitude_m, x_start, 60 if n_ctrl is None else n_ctrl, envelope,
-            v_min, r_max, r_tail, r_min_frac, n_x, n_theta, n_iter_lin,
+            v_min, r_max, r_tail, r_min_frac, n_x, n_theta, n_iter_lin, mset, smooth,
         )  # fmt: skip
+    if machs is not None:
+        raise ValueError("multi-Mach (machs=...) requires method='qp'")
     if method != "slsqp":
         raise ValueError("method must be 'qp' or 'slsqp'")
     n_ctrl = 12 if n_ctrl is None else n_ctrl
@@ -270,6 +295,7 @@ def _package(
     r_after: FloatArray,
     ok: bool,
     n_it: int,
+    guard: bool = True,
 ) -> AreaRuleResult:
     """Full-fidelity re-evaluation of before/after drag and area curves."""
     new = replace(aircraft, body=body)
@@ -277,7 +303,7 @@ def _package(
     h0 = harris_wave_drag(aircraft, mach)
     h1 = harris_wave_drag(new, mach)
     d_start = harris_wave_drag(replace(aircraft, body=start), mach).d_over_q * q
-    if h1.d_over_q > d_start / q:  # optimiser failed to improve: keep the feasible start
+    if guard and h1.d_over_q > d_start / q:  # optimiser failed to improve: keep the feasible start
         body, new, h1 = (
             start,
             replace(aircraft, body=start),
@@ -353,6 +379,8 @@ def _optimize_qp(
     n_x: int,
     n_theta: int,
     n_iter_lin: int,
+    mset: dict[float, float],
+    smooth: float,
 ) -> AreaRuleResult:
     """Linearised convex QP in node areas S_j = pi r_j^2 (see ``optimize_body``)."""
     base = aircraft.body
@@ -395,14 +423,19 @@ def _optimize_qp(
             [0.5 * (x_ctrl[-1] - x_ctrl[-2])],
         ]
     )
-    beta = mach_beta(mach)
-    reach = beta * _r_extent(aircraft)
-    x = np.linspace(-reach, _x_end(aircraft) + reach, n_x)
-    h_op = drag_operator(x)
-    ft = flow_through_cut_area(aircraft, x, mach)
-    theta = (
-        np.zeros(1) if beta == 0.0 else (np.arange(n_theta) + 0.5) * np.pi / n_theta - 0.5 * np.pi
-    )
+    grids = []
+    for m_k in mset:
+        beta_k = mach_beta(m_k)
+        reach = beta_k * _r_extent(aircraft)
+        x_k = np.linspace(-reach, _x_end(aircraft) + reach, n_x)
+        th_k = (
+            np.zeros(1)
+            if beta_k == 0.0
+            else (np.arange(n_theta) + 0.5) * np.pi / n_theta - 0.5 * np.pi
+        )
+        grids.append(
+            (m_k, beta_k, x_k, drag_operator(x_k), flow_through_cut_area(aircraft, x_k, m_k), th_k)
+        )
     free = np.flatnonzero(~fixed)
     d2 = np.diff(np.eye(n_nodes), 2, axis=0)
     margin = 1.002
@@ -410,64 +443,69 @@ def _optimize_qp(
     def body_of(r: FloatArray) -> Body:
         return _build_body(base, x_ctrl, r, x_start)
 
+    def dq_of(body: Body) -> dict[float, float]:
+        ac_b = replace(aircraft, body=body)
+        return {m_k: harris_wave_drag(ac_b, m_k, n_theta, n_x).d_over_q for m_k in mset}
+
+    ref_dq = dq_of(aircraft.body)  # baseline D/q per Mach: normalises the weighted objective
+    start_dq = dq_of(body_of(r_start))
+
+    def wsum(dq: dict[float, float]) -> float:
+        return sum(w_k * dq[m_k] / ref_dq[m_k] for m_k, w_k in mset.items())
+
     r_cur = r_start.copy()
     n_it = 0
-    best_r, best_d = r_cur.copy(), np.inf
+    best_r, best_d = r_start.copy(), wsum(start_dq)
     for _ in range(n_iter_lin + 1):
         b0 = body_of(r_cur)
-        a0 = body_cut_area(b0, x, mach)
         s0 = np.pi * r_cur**2
-        # Jacobian of the Mach-plane cut area w.r.t. node areas (finite differences, local)
-        jac = np.zeros((n_x, n_nodes))
-        span = beta * float(np.max(r_cur)) * 1.05
-        for j in (int(k) for k in free):
-            dsj = 1e-2 * s0[j] + 1e-6 * s_ref
-            lo = x_ctrl[max(j - 2, 0)] - span
-            hi = x_ctrl[min(j + 2, n_nodes - 1)] + span
-            m = (x >= lo) & (x <= hi)
-            if not np.any(m):
-                continue
-            r_p, r_m = r_cur.copy(), r_cur.copy()
-            r_p[j] = np.sqrt((s0[j] + dsj) / np.pi)
-            r_m[j] = np.sqrt(max(s0[j] - dsj, 0.0) / np.pi)
-            span_s = (s0[j] + dsj) - max(s0[j] - dsj, 0.0)
-            a_p = body_cut_area(body_of(r_p), x[m], mach)
-            a_m = body_cut_area(body_of(r_m), x[m], mach)
-            jac[m, j] = (a_p - a_m) / span_s
-        wing = np.mean(
-            [wings_cut_area(replace(aircraft, body=b0), x, mach, float(th)) for th in theta],
-            axis=0,
-        )
-        c_bar = a0 - ft + wing - jac @ s0  # mean affine offset of the cut area
-        a_mat = (h_op @ jac)[:, :] * s_ref  # acts on scaled areas s = S / s_ref
-        h_c = h_op @ c_bar
-        f0 = float(np.sum((a_mat @ (s0 / s_ref) + h_c) ** 2))  # linearised D/q (m^2) at s0
-        # NB mean over theta of |H(c_theta + J S)|^2 = |H J S|^2 + 2 HJS.H cbar + const
-        quad = a_mat.T @ a_mat
-        lin = a_mat.T @ h_c
-        pen = 1e-3 * f0 * (d2.T @ d2)
-        hess = 2.0 * (quad + pen) / f0
+        quad = np.zeros((n_nodes, n_nodes))
+        lin = np.zeros(n_nodes)
+        for m_k, beta, x, h_op, ft, theta in grids:
+            a0 = body_cut_area(b0, x, m_k)
+            # Jacobian of the Mach-plane cut area w.r.t. node areas (finite differences, local)
+            jac = np.zeros((len(x), n_nodes))
+            span = beta * float(np.max(r_cur)) * 1.05
+            for j in (int(k) for k in free):
+                dsj = 1e-2 * s0[j] + 1e-6 * s_ref
+                lo = x_ctrl[max(j - 2, 0)] - span
+                hi = x_ctrl[min(j + 2, n_nodes - 1)] + span
+                m = (x >= lo) & (x <= hi)
+                if not np.any(m):
+                    continue
+                r_p, r_m = r_cur.copy(), r_cur.copy()
+                r_p[j] = np.sqrt((s0[j] + dsj) / np.pi)
+                r_m[j] = np.sqrt(max(s0[j] - dsj, 0.0) / np.pi)
+                span_s = (s0[j] + dsj) - max(s0[j] - dsj, 0.0)
+                a_p = body_cut_area(body_of(r_p), x[m], m_k)
+                a_m = body_cut_area(body_of(r_m), x[m], m_k)
+                jac[m, j] = (a_p - a_m) / span_s
+            wing = np.mean(
+                [wings_cut_area(replace(aircraft, body=b0), x, m_k, float(th)) for th in theta],
+                axis=0,
+            )
+            c_bar = a0 - ft + wing - jac @ s0  # mean affine offset of the cut area
+            a_mat = (h_op @ jac) * s_ref  # acts on scaled areas s = S / s_ref
+            h_c = h_op @ c_bar
+            # NB mean over theta of |H(c_theta + J S)|^2 = |H J S|^2 + 2 HJS.H cbar + const
+            # each Mach is normalised by its baseline D/q so the weights are relative drags
+            nrm = mset[m_k] / ref_dq[m_k]
+            quad += nrm * (a_mat.T @ a_mat)
+            lin += nrm * (a_mat.T @ h_c)
+        # curvature penalty on node areas, relative to the weighted (normalised) objective
+        pen = smooth * (d2.T @ d2)
+        f_ref = sum(mset.values())  # weighted relative drag at the baseline is ~ sum(w)
+        pen = pen * f_ref
 
         def fun(
-            sv: FloatArray,
-            quad: FloatArray = quad,
-            lin: FloatArray = lin,
-            pen: FloatArray = pen,
-            f0: float = f0,
+            sv: FloatArray, quad: FloatArray = quad, lin: FloatArray = lin, pen: FloatArray = pen
         ) -> float:
-            return float((sv @ (quad + pen) @ sv + 2.0 * lin @ sv) / f0)
+            return float(sv @ (quad + pen) @ sv + 2.0 * lin @ sv)
 
         def grad(
-            sv: FloatArray,
-            quad: FloatArray = quad,
-            lin: FloatArray = lin,
-            pen: FloatArray = pen,
-            f0: float = f0,
+            sv: FloatArray, quad: FloatArray = quad, lin: FloatArray = lin, pen: FloatArray = pen
         ) -> FloatArray:
-            return np.asarray(2.0 * ((quad + pen) @ sv + lin) / f0)
-
-        def hessf(sv: FloatArray, hess: FloatArray = hess) -> FloatArray:
-            return hess
+            return np.asarray(2.0 * ((quad + pen) @ sv + lin))
 
         v_fixed = base.volume() - float(np.sum(np.pi * np.asarray(base.radius(x_ctrl)) ** 2 * wq))
         v_row = (wq * s_ref)[None, :]
@@ -490,10 +528,15 @@ def _optimize_qp(
         n_it += int(res.nit)
         r_new = np.sqrt(np.maximum(np.asarray(res.x) * s_ref, 0.0) / np.pi)
         r_cur = np.clip(r_new, r_lo, r_hi)
-        d_new = harris_wave_drag(replace(aircraft, body=body_of(r_cur)), mach, n_theta, n_x)
-        if d_new.d_over_q < best_d and body_of(r_cur).volume() >= v_floor * 0.999:
-            best_d, best_r = d_new.d_over_q, r_cur.copy()
+        b_new = body_of(r_cur)
+        d_new = wsum(dq_of(b_new))
+        if d_new < best_d and b_new.volume() >= v_floor * 0.999:
+            best_d, best_r = d_new, r_cur.copy()
     start = body_of(r_start)
-    return _package(
-        aircraft, body_of(best_r), start, mach, altitude_m, x_ctrl, r0, best_r, True, n_it
-    )
+    out = _package(
+        aircraft, body_of(best_r), start, mach, altitude_m, x_ctrl, r0, best_r, True, n_it,
+        guard=False,
+    )  # fmt: skip
+    dq_b = dq_of(aircraft.body)
+    dq_a = dq_of(out.aircraft.body)
+    return replace(out, dq_before=dq_b, dq_after=dq_a)
