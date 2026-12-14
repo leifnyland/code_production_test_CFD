@@ -32,11 +32,15 @@ def engine_thrust_table(
     machs: ArrayLike,
     altitude_m: float,
     model: ThrustModel = "pessimistic",
+    count: int = 1,
 ) -> FloatArray:
     """Installed net thrust (N) of ``spec`` at each Mach in ``machs`` at ``altitude_m`` (m)."""
     ms = np.asarray(machs, dtype=float)
     return np.array(
-        [net_thrust(spec, FlightCondition(float(m), altitude_m), model).thrust_N for m in ms],
+        [
+            count * net_thrust(spec, FlightCondition(float(m), altitude_m), model).thrust_N
+            for m in ms
+        ],
         dtype=float,
     )
 
@@ -67,6 +71,7 @@ def jsbsim_xml(
     engine: EngineSpec,
     altitude_m: float = 0.0,
     thrust_model: ThrustModel = "pessimistic",
+    engine_count: int = 1,
 ) -> str:
     """JSBSim aircraft XML text.
 
@@ -79,6 +84,7 @@ def jsbsim_xml(
         engine: turbojet whose net thrust vs Mach is tabulated.
         altitude_m: altitude for the thrust table [m].
         thrust_model: installed-thrust model passed to ``net_thrust``.
+        engine_count: number of identical engines; tabulated thrust scales with it.
     """
     m_arr = np.asarray(machs, dtype=float)
     cd_arr = np.asarray(cd, dtype=float)
@@ -94,7 +100,7 @@ def jsbsim_xml(
 
     cg = mass.cg()
     inertia = mass.inertia_about_cg()
-    thrust = engine_thrust_table(engine, m_arr, altitude_m, thrust_model)
+    thrust = engine_thrust_table(engine, m_arr, altitude_m, thrust_model, engine_count)
 
     root = ET.Element("fdm_config", name=f"sonicrc_{ac.name}", version="2.0", release="ALPHA")
     hdr = ET.SubElement(root, "fileheader")

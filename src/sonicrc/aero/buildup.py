@@ -28,7 +28,7 @@ from sonicrc.aero.types import DragBreakdown
 from sonicrc.core.atmosphere import FlightCondition
 from sonicrc.core.gasdynamics import pitot_recovery
 from sonicrc.geometry.aircraft import Aircraft
-from sonicrc.propulsion.data import get_engine
+from sonicrc.propulsion.data import resolve_engine
 from sonicrc.propulsion.engine import EngineSpec, ThrustModel, net_thrust
 from sonicrc.propulsion.inlet import pitot_inlet
 
@@ -68,8 +68,11 @@ def _spillage_N(
     lip_credit: float | None,
 ) -> float:
     """Net inlet spillage drag [N] after lip-suction credit."""
-    spec = engine if engine is not None else get_engine(aircraft.engine_name)
-    mdot = net_thrust(spec, cond, thrust_model, pitot_recovery(cond.mach)).mass_flow
+    if engine is not None:
+        spec, n_eng = engine, 1
+    else:
+        spec, n_eng = resolve_engine(aircraft.engine_name)
+    mdot = n_eng * net_thrust(spec, cond, thrust_model, pitot_recovery(cond.mach)).mass_flow
     add = pitot_inlet(cond, aircraft.flow_through.inlet_area, mdot).spillage_drag_N
     credit = lip_suction_credit(cond.mach) if lip_credit is None else lip_credit
     return add * (1.0 - credit)

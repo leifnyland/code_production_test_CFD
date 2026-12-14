@@ -178,7 +178,7 @@ def cmd_export(args: argparse.Namespace) -> int:
             write_stl(str(out / f"{ac.name}.stl"), v, t)
     elif fmt == "jsbsim":
         from sonicrc.interop.jsbsim import jsbsim_xml
-        from sonicrc.propulsion.data import get_engine
+        from sonicrc.propulsion.data import resolve_engine
         from sonicrc.propulsion.engine import ThrustModel
 
         machs = np.arange(0.2, 1.301, 0.05)
@@ -189,14 +189,16 @@ def cmd_export(args: argparse.Namespace) -> int:
         cd = c.drag[("cycle", "fairing")] / (q * ac.ref_area)
         model: ThrustModel = "cycle" if args.thrust == "cycle" else "pessimistic"
         mass = MassModel.from_aircraft(ac, engine_x=0.8 * ac.body.length)
+        eng_spec, eng_count = resolve_engine(ac.engine_name)
         xml = jsbsim_xml(
             ac,
             mass,
             machs=machs,
             cd=cd,
             ref_area=ac.ref_area,
-            engine=get_engine(ac.engine_name),
+            engine=eng_spec,
             thrust_model=model,
+            engine_count=eng_count,
         )
         (out / f"{ac.name}.xml").write_text(xml, encoding="utf-8")
     else:  # pragma: no cover - argparse restricts choices

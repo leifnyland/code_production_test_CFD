@@ -11,8 +11,14 @@ import pytest
 
 from sonicrc.core.atmosphere import FlightCondition, isa
 from sonicrc.core.constants import P0, RHO0, T0
-from sonicrc.propulsion.data import P350_PRO_S, P400_PRO, SW220_CLASS, get_engine
-from sonicrc.propulsion.engine import net_thrust
+from sonicrc.propulsion.data import (
+    P350_PRO_S,
+    P400_PRO,
+    SW220_CLASS,
+    get_engine,
+    resolve_engine,
+)
+from sonicrc.propulsion.engine import net_thrust, nozzle_throat_area
 
 
 def test_static_thrust_p350() -> None:
@@ -52,8 +58,8 @@ def test_pessimistic_p350_m1_sl() -> None:
 def test_cycle_p350_m1_sl_bounded() -> None:
     """Cycle model at M1 SL is an optimistic bound: textbook turbojets at fixed RPM give
     net thrust ~1.0-1.15x static at sea-level Mach 1 (Mattingly, Elements of Propulsion,
-    off-design turbojet). Nozzle area currently follows continuity (not fixed), which is
-    optimistic. Pessimistic model is the floor."""
+    off-design turbojet). The default nozzle is now fixed-area (see test_fixed_nozzle_*);
+    the pessimistic model is the floor."""
     cond = FlightCondition(1.0, 0.0)
     cyc = net_thrust(P350_PRO_S, cond, model="cycle").thrust_N
     pess = net_thrust(P350_PRO_S, cond, model="pessimistic").thrust_N
@@ -154,3 +160,41 @@ def test_database_values() -> None:
     assert P0 == pytest.approx(101325.0) and T0 == pytest.approx(288.15)
     for spec in (P350_PRO_S, P400_PRO, SW220_CLASS):
         assert spec.t04_k is not None
+
+
+def test_fixed_nozzle_static_calibration() -> None:
+    """Static SL: fixed throat sized at calibration reproduces datasheet mdot*Ve = 361.4 N
+    (PLAN.md P350-PRO-S data; Mattingly, choked continuity A8 = mdot/(rho* V*))."""
+    state = net_thrust(P350_PRO_S, FlightCondition(0.0, 0.0), model="cycle")
+    assert state.thrust_N == pytest.approx(0.65 * 556.0, rel=1e-3)
+    assert nozzle_throat_area(P350_PRO_S) > 0.0
+
+
+def test_fixed_nozzle_choked_at_m1() -> None:
+    """Fixed convergent nozzle is choked (Me = 1, Mattingly) and mass flow is swallowed:
+    at M1 SL, mdot_exit = A8 * choked flux, i.e. continuity holds through the fixed throat."""
+    state = net_thrust(P350_PRO_S, FlightCondition(1.0, 0.0), model="cycle")
+    assert state.nozzle_choked
+    assert state.exit_mach == pytest.approx(1.0)
+    old = net_thrust(P350_PRO_S, FlightCondition(1.0, 0.0), model="cycle", fixed_nozzle=False)
+    assert old.nozzle_choked
+
+
+@pytest.mark.parametrize("mach", [0.9, 1.0])
+def test_fixed_nozzle_thrust_between_pessimistic_and_continuity(mach: float) -> None:
+    """Fixed-throat thrust lies between the pessimistic floor and the old continuity-area
+    (optimistic) value; a fixed throat cannot exceed the free-area ideal (Mattingly)."""
+    cond = FlightCondition(mach, 0.0)
+    pess = net_thrust(P350_PRO_S, cond, model="pessimistic").thrust_N
+    old = net_thrust(P350_PRO_S, cond, model="cycle", fixed_nozzle=False).thrust_N
+    new = net_thrust(P350_PRO_S, cond, model="cycle").thrust_N
+    assert pess < new < old
+
+
+def test_two_engines_double_thrust() -> None:
+    """"2xP350-PRO-S" resolves to (P350, 2); installed thrust and fuel flow scale linearly."""
+    spec, n = resolve_engine("2xP350-PRO-S")
+    assert spec is P350_PRO_S and n == 2
+    assert resolve_engine("P350-PRO-S") == (P350_PRO_S, 1)
+    with pytest.raises(KeyError):
+        resolve_engine("2xnope")

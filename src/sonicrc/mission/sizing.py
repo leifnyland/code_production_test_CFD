@@ -37,7 +37,7 @@ from sonicrc.mission.performance import (
     drag_N,
     thrust_N,
 )
-from sonicrc.propulsion.data import get_engine
+from sonicrc.propulsion.data import resolve_engine
 from sonicrc.propulsion.engine import ThrustModel
 
 GEOMETRY_KEYS: tuple[str, ...] = ("body_r_max", "wing_area")
@@ -78,9 +78,9 @@ def scale_wing_area(aircraft: Aircraft, area: float, wing: str = "wing") -> Airc
 
 def with_engine(aircraft: Aircraft, engine: str) -> Aircraft:
     """Aircraft with a different database engine (engine mass item takes its mass)."""
-    spec = get_engine(engine)
+    spec, n_eng = resolve_engine(engine)
     items = tuple(
-        m._replace(mass_kg=spec.mass_kg) if is_engine_item(m.name) else m
+        m._replace(mass_kg=n_eng * spec.mass_kg) if is_engine_item(m.name) else m
         for m in aircraft.mass_items
     )
     return replace(aircraft, engine_name=engine, mass_items=items)

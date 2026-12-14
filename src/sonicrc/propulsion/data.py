@@ -63,6 +63,14 @@ ENGINES: Final[dict[str, EngineSpec]] = {
 }
 
 
+def resolve_engine(name: str) -> tuple[EngineSpec, int]:
+    """Parse "P350-PRO-S" or "2xP350-PRO-S" into (database spec, engine count >= 1)."""
+    head, sep, rest = name.partition("x")
+    if sep and head.isdigit() and int(head) >= 1 and rest in ENGINES:
+        return ENGINES[rest], int(head)
+    return get_engine(name), 1
+
+
 def get_engine(name: str) -> EngineSpec:
     """Return the engine spec with the given name; raise KeyError listing valid names."""
     try:

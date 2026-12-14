@@ -39,7 +39,7 @@ from sonicrc.geometry.area import (
     wings_cut_area,
 )
 from sonicrc.geometry.body import Body
-from sonicrc.propulsion.data import get_engine
+from sonicrc.propulsion.data import resolve_engine
 
 FloatArray = NDArray[np.float64]
 Envelope = Sequence[tuple[float, float]]
@@ -76,7 +76,7 @@ class AreaRuleResult:
 
 def default_envelope(aircraft: Aircraft) -> list[tuple[float, float]]:
     """Minimum-radius points (x m, r m): engine case + wall, then tailpipe + wall to the tail."""
-    eng = get_engine(aircraft.engine_name)
+    eng, _ = resolve_engine(aircraft.engine_name)
     r_eng = 0.5 * eng.diameter_m + ENGINE_WALL_M
     r_tp = 0.5 * eng.tailpipe_diameter_m + TAILPIPE_WALL_M
     ln = aircraft.body.length

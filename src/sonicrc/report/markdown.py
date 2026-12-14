@@ -29,7 +29,7 @@ from sonicrc.mission.performance import (
     thrust_deficit,
     thrust_N,
 )
-from sonicrc.propulsion.data import get_engine
+from sonicrc.propulsion.data import resolve_engine
 from sonicrc.propulsion.engine import ThrustModel, net_thrust
 from sonicrc.propulsion.inlet import ideal_capture_area, pitot_inlet
 
@@ -86,9 +86,9 @@ def analyze_aircraft(
         comps[(model, band)] = c
     model_full = MassModel.from_aircraft(aircraft, engine_x=0.8 * aircraft.body.length)
     inlet_rows: list[InletRow] = []
-    spec = get_engine(aircraft.engine_name)
+    spec, n_eng = resolve_engine(aircraft.engine_name)
     for model in ("pessimistic", "cycle"):
-        mdot = net_thrust(spec, cond, model, pitot_recovery(mach)).mass_flow
+        mdot = n_eng * net_thrust(spec, cond, model, pitot_recovery(mach)).mass_flow
         a0 = ideal_capture_area(cond, mdot)
         inl = pitot_inlet(cond, aircraft.flow_through.inlet_area, mdot)
         inlet_rows.append(

@@ -7,7 +7,12 @@ Net thrust F = (mdot_air + mdot_f) Ve - mdot_air V0 + (p9 - p0) A9.
 The 'cycle' model is a calibrated approximation, not a validated engine map: compressor
 pressure ratio and corrected flow scale with corrected speed (see _run_cycle), the
 turbine inlet temperature T04 is held at its static calibrated value (ECU EGT limit),
-and the nozzle exit area is set by continuity at each operating point.
+and the convergent nozzle throat area A8 is FIXED, sized once at the static sea-level
+calibration point (choked continuity). In flight the spool runs at its fixed mechanical speed
+(nc = 1/sqrt(theta)) and T04 is solved so the nozzle swallows the compressor flow
+(mass-flow matching); T04 therefore floats off its static value (no EGT cap is applied;
+reported T04 can be read from the solve). ``fixed_nozzle=False`` restores the old optimistic
+behaviour (nozzle area from continuity at each point, T04 held).
 """
 
 from __future__ import annotations
@@ -90,9 +95,11 @@ class _CycleResult:
     exit_mach: float
     choked: bool
     gross: float
+    nozzle_flow: float = 0.0  # nozzle mass flux per unit throat area [kg/s/m^2]
+    exit_area: float = 0.0  # continuity exit area [m^2]
 
 
-def _run_cycle(
+def _run_cycle_t04(
     spec: EngineSpec,
     t04: float,
     t02: float,
@@ -129,7 +136,7 @@ def _run_cycle(
 
     # Convergent nozzle: exit state from total state and ambient pressure.
     mdot_exit = mdot_air + mdot_fuel
-    npr = p05 / p_amb
+    npr = max(p05 / p_amb, 1.0)
     crit = ((gam_h + 1.0) / 2.0) ** (gam_h / (gam_h - 1.0))
     if npr >= crit:
         t9 = t05 * 2.0 / (gam_h + 1.0)
@@ -144,7 +151,9 @@ def _run_cycle(
         ve = exit_mach * math.sqrt(gam_h * r_hot * t9)
         choked = False
     rho9 = p9 / (r_hot * t9)
-    a9_area = mdot_exit / (rho9 * ve)  # exit area from continuity [m^2]
+    a9_area = mdot_exit / (rho9 * ve) if ve > 0.0 else 0.0  # exit area from continuity [m^2]
+    # Nozzle flow per unit throat area [kg/s/m^2]; multiplied by A8 in the fixed-nozzle solve.
+    nozzle_capacity = _nozzle_flow(1.0, p05, t05, p_amb, gam_h, r_hot)
     pressure_thrust = (p9 - p_amb) * a9_area
     gross = mdot_exit * ve + pressure_thrust
     return _CycleResult(
@@ -155,14 +164,78 @@ def _run_cycle(
         exit_mach=exit_mach,
         choked=choked,
         gross=gross,
+        nozzle_flow=nozzle_capacity,
+        exit_area=a9_area,
     )
+
+
+def _nozzle_flow(
+    a8: float, p05: float, t05: float, p_amb: float, gam: float, r: float
+) -> float:
+    """Convergent-nozzle mass flow [kg/s] through throat area a8 (choked or subsonic)."""
+    npr = max(p05 / p_amb, 1.0)
+    crit = ((gam + 1.0) / 2.0) ** (gam / (gam - 1.0))
+    if npr >= crit:
+        m = 1.0
+    else:
+        m = math.sqrt(2.0 / (gam - 1.0) * (npr ** ((gam - 1.0) / gam) - 1.0))
+    return (
+        a8 * p05 / math.sqrt(t05) * math.sqrt(gam / r) * m
+        * (1.0 + 0.5 * (gam - 1.0) * m**2) ** (-(gam + 1.0) / (2.0 * (gam - 1.0)))
+    )
+
+
+def nozzle_throat_area(spec: EngineSpec) -> float:
+    """Fixed convergent-nozzle throat area A8 [m^2] sized at the static sea-level point."""
+    t04 = spec.t04_k if spec.t04_k is not None else calibrate_t04(spec)
+    res = _run_cycle_t04(spec, t04, T0, P0, P0, nc=1.0)
+    # A8 from continuity at the static (choked) exit state: A = mdot / (rho9 * Ve).
+    return float(res.exit_area)
+
+
+def _run_cycle(
+    spec: EngineSpec,
+    t04: float,
+    t02: float,
+    p02: float,
+    p_amb: float,
+    nc: float,
+    a8: float | None = None,
+) -> _CycleResult:
+    """Cycle at t04, or, if a8 is given, at the T04 for which a fixed nozzle swallows the flow."""
+    if a8 is None:
+        return _run_cycle_t04(spec, t04, t02, p02, p_amb, nc)
+    # Matching at fixed throat A8. Spool at its mechanical-speed cap (nc as given); throttle T04
+    # down from the EGT limit (static value) until the throat passes the compressor flow.
+    # If even T04 = limit leaves the nozzle too small (cold/high altitude: corrected speed
+    # above design), hold T04 at the limit and lower spool speed instead.
+    def resid_t(t: float) -> float:
+        r = _run_cycle_t04(spec, t, t02, p02, p_amb, nc)
+        return a8 * r.nozzle_flow - (r.mdot_air + r.mdot_fuel)
+
+    def resid_n(n: float) -> float:
+        r = _run_cycle_t04(spec, t04, t02, p02, p_amb, n)
+        return a8 * r.nozzle_flow - (r.mdot_air + r.mdot_fuel)
+
+    t_hi = t04 + 1e-3
+    if resid_t(t_hi) >= 0.0:
+        lo = 700.0
+        if resid_t(lo) > 0.0:
+            raise ValueError(f"{spec.name}: fixed nozzle cannot be matched above T04 = {lo} K")
+        t_sol = float(brentq(resid_t, lo, t_hi, xtol=1e-9))
+        return _run_cycle_t04(spec, t_sol, t02, p02, p_amb, nc)
+    n_lo = 0.3
+    if resid_n(n_lo) < 0.0:
+        raise ValueError(f"{spec.name}: fixed nozzle cannot be matched down to nc = {n_lo}")
+    n_sol = float(brentq(resid_n, n_lo, nc, xtol=1e-12))
+    return _run_cycle_t04(spec, t04, t02, p02, p_amb, n_sol)
 
 
 def calibrate_t04(spec: EngineSpec) -> float:
     """Static turbine inlet temperature T04 [K] reproducing mdot*Ve at sea level (root find)."""
 
     def residual(t04: float) -> float:
-        res = _run_cycle(spec, t04, T0, P0, P0, nc=1.0)
+        res = _run_cycle_t04(spec, t04, T0, P0, P0, nc=1.0)
         return res.gross - spec.mass_flow_kg_s * spec.exhaust_velocity_m_s
 
     lo, hi = _T04_BRACKET
@@ -186,13 +259,16 @@ def _pessimistic(spec: EngineSpec, cond: FlightCondition) -> EngineState:
     )
 
 
-def _cycle(spec: EngineSpec, cond: FlightCondition, inlet_recovery: float) -> EngineState:
+def _cycle(
+    spec: EngineSpec, cond: FlightCondition, inlet_recovery: float, fixed_nozzle: bool = True
+) -> EngineState:
     """Single-spool cycle at a flight condition with inlet total-pressure recovery."""
     t04 = spec.t04_k if spec.t04_k is not None else calibrate_t04(spec)
     t02 = cond.T0
     p02 = cond.p0 * inlet_recovery
     nc = 1.0 / math.sqrt(t02 / T_REF)  # physical speed fixed at design
-    res = _run_cycle(spec, t04, t02, p02, float(cond.atm.p), nc)
+    a8 = nozzle_throat_area(spec) if fixed_nozzle else None
+    res = _run_cycle(spec, t04, t02, p02, float(cond.atm.p), nc, a8)
     ram = res.mdot_air * cond.V
     return EngineState(
         thrust_N=res.gross - ram,
@@ -212,16 +288,18 @@ def net_thrust(
     cond: FlightCondition,
     model: ThrustModel = "pessimistic",
     inlet_recovery: float = 1.0,
+    fixed_nozzle: bool = True,
 ) -> EngineState:
     """Installed net thrust [N] of an engine at a flight condition.
 
     'pessimistic': static Ve, mdot scaled by rho/rho0 (inlet_recovery not used).
-    'cycle' (alias 'ram'): calibrated single-spool cycle with inlet recovery, see _cycle.
+    'cycle' (alias 'ram'): calibrated single-spool cycle with inlet recovery, see _cycle;
+    fixed_nozzle=True (default) holds the static-sized throat area, False is the old model.
     """
     if inlet_recovery <= 0.0:
         raise ValueError("inlet_recovery must be positive")
     if model == "pessimistic":
         return _pessimistic(spec, cond)
     if model in ("cycle", "ram"):
-        return _cycle(spec, cond, inlet_recovery)
+        return _cycle(spec, cond, inlet_recovery, fixed_nozzle)
     raise ValueError(f"unknown thrust model {model!r}")

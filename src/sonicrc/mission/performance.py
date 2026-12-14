@@ -42,7 +42,7 @@ from sonicrc.core.constants import G0
 from sonicrc.core.gasdynamics import pitot_recovery
 from sonicrc.geometry.aircraft import Aircraft
 from sonicrc.mass.model import MassModel
-from sonicrc.propulsion.data import get_engine
+from sonicrc.propulsion.data import resolve_engine
 from sonicrc.propulsion.engine import ThrustModel, net_thrust
 
 FloatArray = NDArray[np.float64]
@@ -111,15 +111,15 @@ def raw_wave_d_over_q(cache: AeroCache, mach: float, cl: float) -> float:
 def thrust_N(aircraft: Aircraft, altitude: float, mach: float, model: ThrustModel) -> float:
     """Net installed thrust [N] of the aircraft's engine (pitot inlet recovery for 'cycle')."""
     cond = FlightCondition(mach, altitude)
-    spec = get_engine(aircraft.engine_name)
-    return net_thrust(spec, cond, model, pitot_recovery(mach)).thrust_N
+    spec, n_eng = resolve_engine(aircraft.engine_name)
+    return n_eng * net_thrust(spec, cond, model, pitot_recovery(mach)).thrust_N
 
 
 def fuel_flow_kg_s(aircraft: Aircraft, altitude: float, mach: float, model: ThrustModel) -> float:
     """Full-throttle fuel flow [kg/s] of the aircraft's engine."""
     cond = FlightCondition(mach, altitude)
-    spec = get_engine(aircraft.engine_name)
-    return net_thrust(spec, cond, model, pitot_recovery(mach)).fuel_flow
+    spec, n_eng = resolve_engine(aircraft.engine_name)
+    return n_eng * net_thrust(spec, cond, model, pitot_recovery(mach)).fuel_flow
 
 
 def drag_N(

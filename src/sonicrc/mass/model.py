@@ -64,9 +64,10 @@ class MassModel:
                 raise ValueError("no engine mass item; pass engine_x (m) to add the engine")
             if engine_mass_kg is None:
                 # Lazy import: the propulsion database is only needed in this fallback path.
-                from sonicrc.propulsion.data import get_engine
+                from sonicrc.propulsion.data import resolve_engine
 
-                engine_mass_kg = get_engine(aircraft.engine_name).mass_kg
+                spec, n_eng = resolve_engine(aircraft.engine_name)
+                engine_mass_kg = n_eng * spec.mass_kg
             items.append(
                 MassItem(aircraft.engine_name, float(engine_mass_kg), float(engine_x), 0.0, 0.0)
             )
