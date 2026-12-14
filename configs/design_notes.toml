@@ -1,0 +1,98 @@
+# Approximation of the user's OpenVSP study (T16, see docs/VALIDATION.md): 0.25 m^2 delta wing
+# (60 deg LE sweep, 4.5% t/c, no fin), same 150 mm body, inlet/exit 2713/2820 mm^2.
+# Baseline Mach-1 RC jet. Lengths m, areas m^2, masses kg, angles degrees.
+# x aft from nose tip, y starboard, z up.
+[aircraft]
+name = "design_notes"
+engine = "P350-PRO-S"
+ref_area = 0.292      # Sref 292000 mm^2 from the notes (wing planform itself is 0.25)
+ref_length = 0.467    # wing MAC, m
+
+[body]
+length = 2.4
+# open pitot nose (lip r=0.030 > inlet r=0.0294), parabolic blend to r=0.075 at x=0.6 m,
+# cylinder to 1.7 m, linear taper to r=0.036 at tail
+x_over_l = [0.000000, 0.020833, 0.041667, 0.083333, 0.125000, 0.166667, 0.208333, 0.250000, 0.708333, 0.833333, 0.916667, 1.000000]
+radius = [0.03000, 0.03719, 0.04375, 0.05500, 0.06375, 0.07000, 0.07375, 0.07500, 0.07500, 0.05829, 0.04714, 0.03600]
+
+[wings.wing]
+x_apex = 1.54
+y_root = 0.0
+z = 0.0
+root_chord = 0.658
+tip_chord = 0.005
+semi_span = 0.380
+le_sweep_deg = 60.0
+t_c_root = 0.045
+t_c_tip = 0.045
+airfoil = "biconvex"
+vertical = false
+
+[flow_through]
+inlet_x = 0.0
+inlet_area = 2.713e-3
+exit_x = 2.4
+exit_area = 2.820e-3
+
+[[mass_items]]
+name = "engine"
+mass_kg = 2.89
+x = 1.9
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "fuel"
+mass_kg = 5.0
+x = 1.2
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "structure"
+mass_kg = 8.0
+x = 1.3
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "avionics_servos"
+mass_kg = 2.0
+x = 0.8
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "battery"
+mass_kg = 1.0
+x = 0.7
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "landing_skid"
+mass_kg = 0.8
+x = 1.4
+y = 0.0
+z = -0.05
+
+[[mass_items]]
+name = "fuel_system"
+mass_kg = 0.8
+x = 1.6
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "inlet_duct"
+mass_kg = 0.8
+x = 1.0
+y = 0.0
+z = 0.0
+
+[[mass_items]]
+name = "misc"
+mass_kg = 0.7
+x = 1.2
+y = 0.0
+z = 0.0
