@@ -20,6 +20,8 @@ from sonicrc.core.gasdynamics import (
     oblique_shock_post_mach,
 )
 
+DEFAULT_LIP_BLUNTNESS: float = 0.03  # lip radius / capture radius (rounded RC cowl; sharp ~0.005)
+
 
 @dataclass(frozen=True)
 class Pitot:
@@ -27,10 +29,13 @@ class Pitot:
 
     lip_radius: float
     centrebody_radius: float = 0.0
+    lip_bluntness: float = DEFAULT_LIP_BLUNTNESS  # cowl-lip radius / capture radius [-]
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.centrebody_radius < self.lip_radius:
             raise ValueError("need 0 <= centrebody_radius < lip_radius")
+        if self.lip_bluntness < 0.0:
+            raise ValueError("lip_bluntness must be >= 0")
 
     @property
     def capture_area(self) -> float:
@@ -55,6 +60,7 @@ class AxiSpike:
     tip_x: float
     cowl_lip_r: float
     centrebody_r: float = 0.0
+    lip_bluntness: float = DEFAULT_LIP_BLUNTNESS  # cowl-lip radius / capture radius [-]
 
     def __post_init__(self) -> None:
         if self.cone_half_angle <= 0.0 or self.tip_x >= 0.0 or self.cowl_lip_r <= 0.0:
@@ -84,13 +90,15 @@ class AxiSpike:
         cone_half_angle: float,
         cowl_lip_r: float,
         centrebody_r: float = 0.0,
+        lip_bluntness: float = DEFAULT_LIP_BLUNTNESS,
         gamma: float = GAMMA,
     ) -> AxiSpike:
         """Spike whose conical shock lands on the cowl lip at freestream ``mach``."""
         from sonicrc.core.gasdynamics import taylor_maccoll
 
         beta = taylor_maccoll(mach, cone_half_angle, gamma).shock_angle
-        return cls(cone_half_angle, -cowl_lip_r / math.tan(beta), cowl_lip_r, centrebody_r)
+        return cls(cone_half_angle, -cowl_lip_r / math.tan(beta), cowl_lip_r, centrebody_r,
+                   lip_bluntness)
 
 
 @dataclass(frozen=True)
@@ -107,6 +115,7 @@ class Ramp2D:
     apex_x: float
     cowl_h: float
     corner_x: tuple[float, ...] = ()
+    lip_bluntness: float = DEFAULT_LIP_BLUNTNESS  # cowl-lip radius / capture height [-]
 
     def __post_init__(self) -> None:
         n = len(self.ramp_angles)
@@ -159,6 +168,7 @@ class Ramp2D:
         ramp_angles: tuple[float, ...],
         width: float,
         cowl_h: float,
+        lip_bluntness: float = DEFAULT_LIP_BLUNTNESS,
         gamma: float = GAMMA,
     ) -> Ramp2D:
         """Ramps whose oblique shocks all focus on the cowl lip at ``mach``."""
@@ -182,7 +192,7 @@ class Ramp2D:
                 corners.append(float(prev[0]))
             m = oblique_shock_post_mach(m, d, beta, gamma)
             phi += d
-        return cls(tuple(ramp_angles), width, apex_x, cowl_h, tuple(corners))
+        return cls(tuple(ramp_angles), width, apex_x, cowl_h, tuple(corners), lip_bluntness)
 
 
 InletGeometry = Pitot | AxiSpike | Ramp2D

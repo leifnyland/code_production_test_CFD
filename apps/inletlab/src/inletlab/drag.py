@@ -53,6 +53,28 @@ def additive_drag(
     return (p_c - float(cond.atm.p)) * capture_area + mass_flow * (v_c - cond.V)
 
 
+LIP_BLUNTNESS_SCALE: float = 0.02  # lip radius / capture radius for 63% suction recovery
+LIP_FADE_FULL_MACH: float = 0.9  # suction fully available up to here (matches sonicrc buildup)
+LIP_FADE_ZERO_MACH: float = 1.1  # detached bow shock: no suction from here
+
+
+def lip_suction_fraction(lip_bluntness: float, mach: float) -> float:
+    """Fraction [-] of positive additive drag recovered as lip suction.
+
+    Seddon & Goldsmith ch. 4 / ESDU: a round lip sustains the leading-edge suction peak so the
+    additive drag is recovered (eta -> 1 as lip_bluntness = r_lip/R_capture grows, eta = 1 -
+    exp(-h/0.02), an engineering fit: sharp ~0.005 -> 0.22, RC default 0.03 -> 0.78); a sharp
+    lip separates and the unrecovered part (1 - eta) stays as pre-entry drag. Static limit: round
+    lip -> eta 1 -> installed static thrust = net thrust; MFR = 1 -> additive 0 -> no credit.
+    Fades linearly to zero between M 0.9 and 1.1.
+    """
+    if lip_bluntness < 0.0:
+        raise ValueError("lip_bluntness must be >= 0")
+    eta = 1.0 - math.exp(-lip_bluntness / LIP_BLUNTNESS_SCALE)
+    t = (LIP_FADE_ZERO_MACH - mach) / (LIP_FADE_ZERO_MACH - LIP_FADE_FULL_MACH)
+    return eta * min(max(t, 0.0), 1.0)
+
+
 def lip_suction(additive_N: float, fraction: float) -> float:
     """Lip suction [N] recovering ``fraction`` (0..1) of positive additive drag."""
     if not 0.0 <= fraction <= 1.0:

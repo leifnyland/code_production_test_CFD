@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -13,21 +14,27 @@ from sonicrc import __version__
 from sonicrc.core.atmosphere import FlightCondition
 from sonicrc.geometry.aircraft import Aircraft, dump_aircraft, load_aircraft, triangulate
 from sonicrc.mass.model import MassModel
-from sonicrc.mission.performance import build_aero_cache, thrust_drag_curve
+from sonicrc.mission.performance import build_aero_cache, thrust_drag_curve, thrust_N
 from sonicrc.propulsion.data import ENGINES
 
 EXPORT_FORMATS = ("vsp", "su2", "tri", "stl", "jsbsim")
 
 
-def _load(path: str) -> Aircraft:
-    return load_aircraft(path)
+def _load(path: str, thrust_table: str | None = None) -> Aircraft:
+    """Load the aircraft; ``thrust_table`` (TOML path) overrides/attaches the installed table."""
+    ac = load_aircraft(path)
+    if thrust_table:
+        from sonicrc.propulsion.table import load_thrust_table
+
+        ac = replace(ac, thrust_table=load_thrust_table(thrust_table))
+    return ac
 
 
 def cmd_analyze(args: argparse.Namespace) -> int:
     """Headline, drag breakdown, CG/SM, mass and inlet sizing; optional report and plots."""
     from sonicrc.report.markdown import analyze_aircraft, render_markdown
 
-    ac = _load(args.config)
+    ac = _load(args.config, args.thrust_table)
     res = analyze_aircraft(ac, args.mach, args.alt)
     text = render_markdown(res)
     print(text)
@@ -127,7 +134,7 @@ def cmd_design(args: argparse.Namespace) -> int:
         write_plots,
     )
 
-    ac = _load(args.config)
+    ac = _load(args.config, args.thrust_table)
     movable = tuple(args.movable.split(","))
     machs, weights = _mach_set(args)
     res = design_point(
@@ -148,6 +155,15 @@ def cmd_design(args: argparse.Namespace) -> int:
     (out / "report.md").write_text(render_design_markdown(res, files) + "\n", encoding="utf-8")
     (out / "report.html").write_text(render_design_html(res, files), encoding="utf-8")
     print("\n".join(summary_lines(res)))
+    if ac.thrust_table is not None:
+        from sonicrc.mission.performance import max_level_mach_bands
+
+        bands = max_level_mach_bands(
+            replace(res.aircraft, thrust_table=ac.thrust_table), args.alt
+        )
+        for (mod, band), m in bands.items():
+            if mod == "installed":
+                print(f"max level Mach [installed/{band}]: {'none' if m is None else f'{m:.2f}'}")
     print(f"design written to {out} (design.toml, report.html, report.md)")
     return 0
 
@@ -198,7 +214,7 @@ def cmd_mission(args: argparse.Namespace) -> int:
     """Thrust-vs-drag table with the 2 x 2 band, max level Mach and thrust deficit."""
     from sonicrc.mission.performance import max_level_mach_bands, thrust_deficit
 
-    ac = _load(args.config)
+    ac = _load(args.config, args.thrust_table)
     cache = build_aero_cache(ac)
     machs = np.arange(0.6, 1.301, 0.1)
     c = thrust_drag_curve(ac, args.alt, machs, cache=cache)
@@ -214,6 +230,10 @@ def cmd_mission(args: argparse.Namespace) -> int:
             f"{c.drag[('pessimistic', 'raw')][i]:11.0f}"
             f"{c.drag[('cycle', 'fairing')][i]:11.0f}{c.drag[('cycle', 'raw')][i]:10.0f}"
         )
+    if ac.thrust_table is not None:
+        print(f"{'':>5}{'T installed':>12}  (table {ac.thrust_table.name})")
+        for x in machs:
+            print(f"{x:5.2f}{thrust_N(ac, args.alt, float(x), 'installed'):12.0f}")
     for (mod, band), m in max_level_mach_bands(ac, args.alt, cache=cache).items():
         print(f"max level Mach [{mod}/{band}]: {'none' if m is None else f'{m:.2f}'}")
     d = thrust_deficit(ac, args.alt, cache=cache)
@@ -317,6 +337,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--alt", type=float, default=0.0, help="altitude [m] (default 0)")
     a.add_argument("--report", help="write markdown report to this path")
     a.add_argument("--plots-dir", help="write png plots here (needs matplotlib)")
+    a.add_argument("--thrust-table", help="installed-thrust table TOML (adds 'installed' model)")
 
     r = add("area-rule", cmd_area_rule, "wave drag and area curve")
     r.add_argument("--mach", type=float, default=1.04)
@@ -350,6 +371,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     d.add_argument("--weights", help="comma-separated weights, one per --machs (default equal)")
     d.add_argument("--no-optimise", action="store_true", help="skip the body optimisation")
+    d.add_argument("--thrust-table", help="installed-thrust table TOML (adds 'installed' model)")
 
     t = add("trade", cmd_trade, "engine/altitude/size feasibility trade")
     t.add_argument("--engines", required=True, help="comma-separated, e.g. P350-PRO-S,2xP400-PRO")
@@ -363,6 +385,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     m = add("mission", cmd_mission, "thrust-vs-drag band, max Mach, deficit")
     m.add_argument("--alt", type=float, default=0.0)
+    m.add_argument("--thrust-table", help="installed-thrust table TOML (adds 'installed' model)")
 
     e = add("export", cmd_export, "export geometry/models")
     e.add_argument("--format", required=True, choices=EXPORT_FORMATS)

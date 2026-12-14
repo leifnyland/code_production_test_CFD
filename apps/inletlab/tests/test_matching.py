@@ -125,3 +125,27 @@ def test_installed_thrust_peaks_near_sized_diameter() -> None:
     }
     assert vals[1.0] > vals[0.85]
     assert vals[1.0] > vals[1.15]
+
+
+def test_lip_suction_fraction_limits() -> None:
+    """Seddon & Goldsmith ch. 4: round lip recovers additive drag at static; sharp lip little;
+    suction fades out by M 1.1 (detached shock)."""
+    from inletlab.drag import lip_suction_fraction
+
+    assert lip_suction_fraction(0.0, 0.1) == 0.0
+    assert lip_suction_fraction(0.2, 0.1) > 0.99
+    assert lip_suction_fraction(0.005, 0.1) < lip_suction_fraction(0.03, 0.1)
+    assert lip_suction_fraction(0.03, 1.1) == 0.0
+    assert lip_suction_fraction(0.03, 0.5) == lip_suction_fraction(0.03, 0.9)
+
+
+def test_static_round_lip_recovers_additive_and_mfr1_is_zero() -> None:
+    """Round lip: static installed thrust -> net thrust; MFR = 1 additive and suction vanish."""
+    c = FlightCondition(0.05, 0.0)
+    rnd = installed_thrust(ENG, c, AC, lip_bluntness=0.5)
+    assert rnd.drag.additive_N > 0.0
+    assert rnd.installed_N == pytest.approx(rnd.net_thrust_N, rel=1e-3)
+    sharp = installed_thrust(ENG, c, AC, lip_bluntness=0.0)
+    assert sharp.installed_N < rnd.installed_N
+    m1 = installed_thrust(ENG, FlightCondition(1.0, 0.0), AC)
+    assert abs(m1.drag.additive_N) < 0.02 * m1.net_thrust_N

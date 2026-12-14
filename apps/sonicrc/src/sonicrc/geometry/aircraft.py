@@ -26,6 +26,7 @@ from numpy.typing import ArrayLike, NDArray
 from sonicrc.geometry.airfoil import Airfoil
 from sonicrc.geometry.body import Body
 from sonicrc.geometry.wing import Wing
+from sonicrc.propulsion.table import ThrustTable, load_thrust_table
 
 FloatArray = NDArray[np.float64]
 IntArray = NDArray[np.int64]
@@ -75,6 +76,7 @@ class Aircraft:
     ref_area: float
     ref_length: float
     name: str = "aircraft"
+    thrust_table: ThrustTable | None = field(default=None, repr=False, compare=False)
     _by_name: dict[str, Wing] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -124,8 +126,14 @@ def _wing_from_toml(name: str, d: dict[str, Any]) -> Wing:
     )
 
 
-def aircraft_from_dict(cfg: dict[str, Any]) -> Aircraft:
-    """Build an Aircraft from a parsed TOML dictionary (see module docstring)."""
+def aircraft_from_dict(cfg: dict[str, Any], base_dir: str | Path | None = None) -> Aircraft:
+    """Build an Aircraft from a parsed TOML dictionary (see module docstring).
+
+    Optional ``[propulsion] thrust_table = "path.toml"`` (relative to ``base_dir``) attaches an
+    installed-thrust table used by the "installed" thrust model.
+    """
+    tt = cfg.get("propulsion", {}).get("thrust_table")
+    table = load_thrust_table(Path(base_dir or ".") / str(tt)) if tt else None
     ac = cfg["aircraft"]
     ft = cfg["flow_through"]
     return Aircraft(
@@ -147,13 +155,14 @@ def aircraft_from_dict(cfg: dict[str, Any]) -> Aircraft:
         ref_area=float(ac["ref_area"]),
         ref_length=float(ac["ref_length"]),
         name=str(ac.get("name", "aircraft")),
+        thrust_table=table,
     )
 
 
 def load_aircraft(path: str | Path) -> Aircraft:
     """Load an Aircraft from a TOML file (angles in degrees, lengths in metres)."""
     with open(path, "rb") as fh:
-        return aircraft_from_dict(tomllib.load(fh))
+        return aircraft_from_dict(tomllib.load(fh), Path(path).parent)
 
 
 def dump_aircraft(ac: Aircraft) -> str:

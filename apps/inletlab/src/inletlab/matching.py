@@ -33,7 +33,13 @@ from inletlab.diffuser import (
     shock_mach_max,
     shock_position,
 )
-from inletlab.drag import DragBreakdown, additive_drag, cowl_drag_breakdown
+from inletlab.drag import (
+    DragBreakdown,
+    additive_drag,
+    cowl_drag_breakdown,
+)
+from inletlab.drag import lip_suction_fraction as lip_suction_eta
+from inletlab.geometry import DEFAULT_LIP_BLUNTNESS
 
 Mode = Literal["subcritical", "critical", "supercritical", "starved", "buzz"]
 
@@ -189,7 +195,8 @@ def installed_thrust(
     external: EntryConditions | None = None,
     throat_ratio: float = 1.0,
     diffuser_area_ratio: float = 2.0,
-    lip_suction_fraction: float = 0.0,
+    lip_suction_fraction: float | None = None,
+    lip_bluntness: float = DEFAULT_LIP_BLUNTNESS,
     cowl_max_area: float | None = None,
     buzz_mfr: float | None = None,
     cowl_drag_in_airframe: bool = False,
@@ -199,7 +206,9 @@ def installed_thrust(
     Defaults: pitot external flow, conical 7 deg diffuser of throat = throat_ratio * capture,
     cowl maximum area = engine frontal area (>= capture area). With ``cowl_drag_in_airframe`` the
     cowl friction/wave terms are zeroed (the airframe drag already contains the nacelle); only
-    the additive/spillage drag is charged to the inlet.
+    the additive/spillage drag is charged to the inlet. Lip suction recovers a fraction of the
+    additive drag from ``lip_bluntness`` (r_lip/R_capture, see drag.lip_suction_fraction) unless
+    ``lip_suction_fraction`` is given explicitly.
     """
     if isinstance(engine, str):
         spec, count = resolve_engine(engine)
@@ -211,7 +220,12 @@ def installed_thrust(
     op = match(spec, cond, capture_area, dif, external, buzz_mfr)
     add = additive_drag(cond, capture_area, op.mass_flow, op.p0_entry, op.mach_entry)
     a_max = cowl_max_area if cowl_max_area is not None else math.pi / 4.0 * spec.diameter_m**2
-    drag = cowl_drag_breakdown(cond, add, capture_area, a_max, lip_suction_fraction)
+    eta = (
+        lip_suction_eta(lip_bluntness, cond.mach)
+        if lip_suction_fraction is None
+        else lip_suction_fraction
+    )
+    drag = cowl_drag_breakdown(cond, add, capture_area, a_max, eta)
     if cowl_drag_in_airframe:
         drag = replace(drag, cowl_friction_N=0.0, cowl_pressure_N=0.0)
     return InstalledThrust(op.engine.thrust_N - drag.total_N, op.engine.thrust_N, drag, op)

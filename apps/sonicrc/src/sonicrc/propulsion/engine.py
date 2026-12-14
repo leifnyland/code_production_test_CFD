@@ -26,7 +26,7 @@ from scipy.optimize import brentq  # type: ignore[import-untyped]
 from sonicrc.core.atmosphere import FlightCondition
 from sonicrc.core.constants import GAMMA, P0, RHO0, T0
 
-ThrustModel = Literal["pessimistic", "cycle", "ram"]
+ThrustModel = Literal["pessimistic", "cycle", "ram", "installed"]  # installed: external table
 
 # Standard-day sea-level reference for the corrected-speed definition [K].
 T_REF: float = T0

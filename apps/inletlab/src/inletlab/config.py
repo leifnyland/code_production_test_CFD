@@ -1,7 +1,8 @@
 """TOML loader: inlet geometry, blow-in doors, variable-geometry limits and matching settings.
 
 Degrees appear only in the TOML file (``*_deg`` keys); the returned objects are SI (m, m^2, rad).
-Sections: ``[aircraft]`` (name, engine, altitude_m), ``[inlet]`` (type = pitot | axispike | ramp2d),
+Sections: ``[aircraft]`` (name, engine, altitude_m), ``[inlet]`` (type = pitot | axispike | ramp2d;
+optional lip_bluntness = r_lip/R_capture),
 ``[doors]`` (area_cm2, max_mach), ``[variable]`` (optional actuator ranges), ``[analysis]``.
 """
 
@@ -13,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from inletlab.geometry import AxiSpike, InletGeometry, Pitot, Ramp2D
+from inletlab.geometry import DEFAULT_LIP_BLUNTNESS, AxiSpike, InletGeometry, Pitot, Ramp2D
 from inletlab.variable import VariableInlet
 
 
@@ -49,22 +50,23 @@ def _pair(
 
 def _build_inlet(t: dict[str, Any]) -> InletGeometry:
     kind = t.get("type")
+    lb = float(t.get("lip_bluntness", DEFAULT_LIP_BLUNTNESS))
     if kind == "pitot":
-        return Pitot(float(t["lip_radius_m"]), float(t.get("centrebody_radius_m", 0.0)))
+        return Pitot(float(t["lip_radius_m"]), float(t.get("centrebody_radius_m", 0.0)), lb)
     if kind == "axispike":
         half = math.radians(float(t["cone_half_angle_deg"]))
         lip = float(t["cowl_lip_r_m"])
         rc = float(t.get("centrebody_r_m", 0.0))
         if "on_lip_mach" in t:
-            return AxiSpike.on_lip(float(t["on_lip_mach"]), half, lip, rc)
-        return AxiSpike(half, float(t["tip_x_m"]), lip, rc)
+            return AxiSpike.on_lip(float(t["on_lip_mach"]), half, lip, rc, lb)
+        return AxiSpike(half, float(t["tip_x_m"]), lip, rc, lb)
     if kind == "ramp2d":
         angles = tuple(math.radians(float(a)) for a in t["ramp_angles_deg"])
         width, cowl_h = float(t["width_m"]), float(t["cowl_h_m"])
         if "on_lip_mach" in t:
-            return Ramp2D.on_lip(float(t["on_lip_mach"]), angles, width, cowl_h)
+            return Ramp2D.on_lip(float(t["on_lip_mach"]), angles, width, cowl_h, lb)
         corners = tuple(float(x) for x in t.get("corner_x_m", ()))
-        return Ramp2D(angles, width, float(t["apex_x_m"]), cowl_h, corners)
+        return Ramp2D(angles, width, float(t["apex_x_m"]), cowl_h, corners, lb)
     raise ValueError(f"[inlet] type must be pitot, axispike or ramp2d, got {kind!r}")
 
 

@@ -67,7 +67,12 @@ def _spillage_N(
     thrust_model: ThrustModel,
     lip_credit: float | None,
 ) -> float:
-    """Net inlet spillage drag [N] after lip-suction credit."""
+    """Net inlet spillage drag [N] after lip-suction credit (0 if the table includes it)."""
+    if thrust_model == "installed":
+        tt = aircraft.thrust_table
+        if tt is not None and tt.spillage_in_thrust:
+            return 0.0
+        thrust_model = "cycle"
     if engine is not None:
         spec, n_eng = engine, 1
     else:

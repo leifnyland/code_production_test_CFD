@@ -62,7 +62,7 @@ def evaluate(
     diffuser_area_ratio: float = 2.0,
     door_area: float = 0.0,
     door_max_mach: float = 0.6,
-    lip_suction_fraction: float = 0.0,
+    lip_suction_fraction: float | None = None,
     buzz_mfr: float | None = None,
     cowl_max_area: float | None = None,
     cowl_drag_in_airframe: bool = True,
@@ -85,6 +85,7 @@ def evaluate(
         dif = Diffuser(a_th + d_eff, dif.face_area, dif.length)
     inst = installed_thrust(
         spec, cond, a_c, dif, entry, lip_suction_fraction=lip_suction_fraction,
+        lip_bluntness=inlet.lip_bluntness,
         cowl_max_area=cowl_max_area, buzz_mfr=buzz_mfr,
         cowl_drag_in_airframe=cowl_drag_in_airframe,
     )

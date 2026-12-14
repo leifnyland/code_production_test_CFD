@@ -114,3 +114,18 @@ def test_schedule_never_worse_than_fixed(capsys: pytest.CaptureFixture[str]) -> 
     cfg = lc(SPIKE)
     sched = optimise_schedule(cfg.variable, cfg.engine, cfg.altitude_m, machs=(0.0, 0.6, 1.0))
     assert all(p.gain_N >= -1e-9 for p in sched.points)
+
+
+def test_couple_writes_thrust_table(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """`inletlab couple` writes a table sonicrc can load (installed thrust > 0, recovery <= 1)."""
+    from sonicrc.propulsion.table import load_thrust_table
+
+    from inletlab.cli import main
+
+    out = tmp_path / "thrust.toml"
+    cfg = str(Path(__file__).parents[1] / "configs" / "p350_pitot.toml")
+    assert main(["couple", cfg, "--out", str(out), "--alts", "0,3000"]) == 0
+    tb = load_thrust_table(out)
+    assert tb.thrust_N.shape == (2, 9) and tb.cowl_drag_in_airframe
+    assert (tb.thrust_N > 0).all() and (tb.recovery <= 1.0).all()
+    assert tb.thrust(1.0, 0.0) > tb.thrust(1.0, 3000.0)

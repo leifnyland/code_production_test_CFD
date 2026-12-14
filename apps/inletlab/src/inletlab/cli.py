@@ -1,4 +1,4 @@
-"""Command line: ``inletlab analyze|map|schedule|export CONFIG [...]``.
+"""Command line: ``inletlab analyze|map|schedule|export|couple CONFIG [...]``.
 
 analyze   per-Mach recovery/MFR/mode and a thrust-loss breakdown (markdown)
 map       Mach sweep table, optional PNG (recovery/MFR and geometry + shock)
@@ -190,6 +190,32 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_couple(args: argparse.Namespace) -> int:
+    """Write the installed-thrust table (Mach x altitude) for sonicrc's thrust_table."""
+    import numpy as np
+    from sonicrc.propulsion.table import ThrustTable, dump_thrust_table
+
+    cfg = load_config(args.config)
+    spec = resolve_engine(cfg.engine)[0]
+    alts = [float(a) for a in args.alts.split(",")] if args.alts else [cfg.altitude_m]
+    machs = list(MACH_GRID)
+    shape = (len(alts), len(machs))
+    thrust, rec, ff = np.zeros(shape), np.zeros(shape), np.zeros(shape)
+    for i, alt in enumerate(alts):
+        for j, m in enumerate(machs):
+            cond = FlightCondition(max(m, M_STATIC), alt)
+            inst = evaluate(cfg.inlet, spec, cond, throat_ratio=cfg.throat_ratio,
+                            diffuser_area_ratio=cfg.diffuser_area_ratio, door_area=cfg.door_area,
+                            door_max_mach=cfg.door_max_mach, cowl_drag_in_airframe=True).installed
+            thrust[i, j], rec[i, j] = inst.installed_N, inst.point.recovery
+            ff[i, j] = inst.point.engine.fuel_flow
+    table = ThrustTable(np.array(machs), np.array(alts), thrust, rec, ff, cfg.name,
+                        cowl_drag_in_airframe=True, spillage_in_thrust=True)
+    Path(args.out).write_text(dump_thrust_table(table), encoding="utf-8")
+    print(f"wrote {args.out} ({len(alts)} alts x {len(machs)} Mach)")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="inletlab", description="Supersonic inlet design tool.")
     sub = ap.add_subparsers(dest="command", required=True)
@@ -215,6 +241,12 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--csv", help="profile CSV path")
     e.add_argument("--stl", help="ASCII STL path")
     e.set_defaults(func=cmd_export)
+
+    c = sub.add_parser("couple", help="write installed-thrust table for sonicrc")
+    c.add_argument("config")
+    c.add_argument("--out", required=True, help="output thrust TOML")
+    c.add_argument("--alts", help="comma-separated altitudes [m] (default: config altitude)")
+    c.set_defaults(func=cmd_couple)
     return ap
 
 

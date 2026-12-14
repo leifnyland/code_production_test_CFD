@@ -44,6 +44,7 @@ from sonicrc.geometry.aircraft import Aircraft
 from sonicrc.mass.model import MassModel
 from sonicrc.propulsion.data import resolve_engine
 from sonicrc.propulsion.engine import ThrustModel, net_thrust
+from sonicrc.propulsion.table import ThrustTable
 
 FloatArray = NDArray[np.float64]
 DragBand = Literal["fairing", "raw"]
@@ -108,8 +109,19 @@ def raw_wave_d_over_q(cache: AeroCache, mach: float, cl: float) -> float:
     return max(raw, fair)
 
 
+def _table(aircraft: Aircraft) -> ThrustTable:
+    if aircraft.thrust_table is None:
+        raise ValueError("thrust model 'installed' needs a thrust_table")
+    return aircraft.thrust_table
+
+
 def thrust_N(aircraft: Aircraft, altitude: float, mach: float, model: ThrustModel) -> float:
-    """Net installed thrust [N] of the aircraft's engine (pitot inlet recovery for 'cycle')."""
+    """Net installed thrust [N] of the aircraft's engine (pitot inlet recovery for 'cycle').
+
+    Model 'installed' interpolates the aircraft's thrust table (already installed, in N).
+    """
+    if model == "installed":
+        return _table(aircraft).thrust(mach, altitude)
     cond = FlightCondition(mach, altitude)
     spec, n_eng = resolve_engine(aircraft.engine_name)
     return n_eng * net_thrust(spec, cond, model, pitot_recovery(mach)).thrust_N
@@ -117,6 +129,8 @@ def thrust_N(aircraft: Aircraft, altitude: float, mach: float, model: ThrustMode
 
 def fuel_flow_kg_s(aircraft: Aircraft, altitude: float, mach: float, model: ThrustModel) -> float:
     """Full-throttle fuel flow [kg/s] of the aircraft's engine."""
+    if model == "installed":
+        return _table(aircraft).fuel_flow(mach, altitude)
     cond = FlightCondition(mach, altitude)
     spec, n_eng = resolve_engine(aircraft.engine_name)
     return n_eng * net_thrust(spec, cond, model, pitot_recovery(mach)).fuel_flow
@@ -229,11 +243,15 @@ def max_level_mach_bands(
     cache: AeroCache | None = None,
     fuel_fraction: float = 1.0,
 ) -> dict[Pair, float | None]:
-    """Max level Mach (None = cannot sustain) for all four (model, band) pairs."""
+    """Max level Mach (None = cannot sustain) for all four (model, band) pairs, plus the two
+    ("installed", band) pairs when the aircraft carries a thrust table."""
     cache = cache if cache is not None else build_aero_cache(aircraft)
+    pairs: tuple[Pair, ...] = PAIRS
+    if aircraft.thrust_table is not None:
+        pairs += (("installed", "fairing"), ("installed", "raw"))
     return {
         p: max_level_mach(aircraft, altitude, p[0], p[1], cache=cache, fuel_fraction=fuel_fraction)
-        for p in PAIRS
+        for p in pairs
     }
 
 
