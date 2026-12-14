@@ -140,11 +140,12 @@ def git_commits() -> list[dict]:
 
 def code_metrics() -> list[dict]:
     rows = []
-    for p in sorted([*REPO.glob("src/**/*.py"), *REPO.glob("tests/*.py")]):
+    for p in sorted([*REPO.glob("apps/*/src/**/*.py"), *REPO.glob("apps/*/tests/*.py")]):
         text = p.read_text()
         lines = text.splitlines()
         rows.append({
             "path": str(p.relative_to(REPO)),
+            "app": p.relative_to(REPO).parts[1],
             "kind": "test" if p.parts[-2] == "tests" else "src",
             "package": p.parent.name,
             "lines": len(lines),

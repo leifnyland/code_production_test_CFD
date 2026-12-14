@@ -6,6 +6,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --python 3.12
+      - run: uv sync --all-packages --python 3.12
       - run: scripts/check.sh
-      - run: uv run pytest -m slow -q
+      - run: for a in apps/*/; do (cd "$a" && uv run pytest -m slow -q); done
