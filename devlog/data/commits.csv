@@ -23,3 +23,6 @@ e709feb,2026-12-13T19:48:12-05:00,"inletlab I2: diffuser, terminal shock, engine
 43affc8,2026-12-13T19:53:19-05:00,"inletlab I3: variable geometry (spike/cowl/ramp/blow-in doors), schedule optimiser",,4,334,10,324
 82c7e23,2026-12-13T19:57:46-05:00,sonicrc S1: multi-Mach area-rule optimisation (default M1.0/1.04/1.1/1.2),,5,202,68,134
 7c8e6ce,2026-12-13T20:01:40-05:00,"inletlab I4: CLI (analyze/map/schedule/export), configs, plots, STL/CSV; plans + devlog",,11,868,8,804
+26bd747,2026-12-13T20:01:51-05:00,devlog: refresh telemetry (collector needs py>=3.11: run via uv),,11,439,110,0
+578368f,2026-12-13T20:07:30-05:00,C1: inlet lip-suction model; inletlab couple -> sonicrc installed thrust table,,15,358,29,329
+9afaaf5,2026-12-13T20:16:48-05:00,F1: minimum-drag frontier (sonicrc frontier); plan + devlog,,5,545,0,535

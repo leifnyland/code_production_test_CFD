@@ -1,23 +1,23 @@
 {
-  "generated": "2026-12-14T01:01:51.456622+00:00",
+  "generated": "2026-12-14T01:17:59.481001+00:00",
   "sessions": [
     "a337fb89-37f5-43ac-b1fd-ef5c53e1f70b"
   ],
-  "wall_clock_hours": 3.24,
-  "human_prompts": 34,
-  "agents_spawned": 23,
-  "commits": 24,
+  "wall_clock_hours": 3.49,
+  "human_prompts": 36,
+  "agents_spawned": 25,
+  "commits": 27,
   "per_model": {
     "claude-opus-5-5": {
-      "input": 316.0,
+      "input": 342.0,
       "cache_write_5m": 0.0,
-      "cache_write_1h": 276490.0,
-      "cache_read": 12292650.0,
-      "output": 108611.0,
-      "thinking": 31961.0,
-      "cost_usd": 6.8439,
-      "calls": 123.0,
-      "total_tokens": 12678067.0
+      "cache_write_1h": 291276.0,
+      "cache_read": 13859847.0,
+      "output": 116452.0,
+      "thinking": 33654.0,
+      "cost_usd": 7.4326,
+      "calls": 134.0,
+      "total_tokens": 14267917.0
     },
     "claude-haiku-5-5": {
       "input": 210.0,
@@ -31,31 +31,31 @@
       "total_tokens": 7685638.0
     },
     "claude-sonnet-5-5": {
-      "input": 646.0,
-      "cache_write_5m": 1044976.0,
+      "input": 744.0,
+      "cache_write_5m": 1239297.0,
       "cache_write_1h": 0.0,
-      "cache_read": 21007779.0,
-      "output": 474064.0,
-      "thinking": 193065.0,
-      "cost_usd": 9.4552,
-      "calls": 317.0,
-      "total_tokens": 22527465.0
+      "cache_read": 24573385.0,
+      "output": 523499.0,
+      "thinking": 207113.0,
+      "cost_usd": 10.7921,
+      "calls": 366.0,
+      "total_tokens": 26336925.0
     }
   },
   "share_of_tokens": {
-    "claude-opus-5-5": 0.2956,
-    "claude-haiku-5-5": 0.1792,
-    "claude-sonnet-5-5": 0.5252
+    "claude-opus-5-5": 0.2955,
+    "claude-haiku-5-5": 0.1592,
+    "claude-sonnet-5-5": 0.5454
   },
   "share_of_cost": {
-    "claude-opus-5-5": 0.4123,
-    "claude-haiku-5-5": 0.018,
-    "claude-sonnet-5-5": 0.5697
+    "claude-opus-5-5": 0.4013,
+    "claude-haiku-5-5": 0.0161,
+    "claude-sonnet-5-5": 0.5826
   },
-  "api_equivalent_cost_usd": 16.6,
-  "src_code_lines": 6992,
-  "test_code_lines": 2572,
-  "tests": 264,
-  "usd_per_100_src_lines": 0.237,
+  "api_equivalent_cost_usd": 18.52,
+  "src_code_lines": 7589,
+  "test_code_lines": 2708,
+  "tests": 275,
+  "usd_per_100_src_lines": 0.244,
   "pricing_note": "API list prices; cache-write multipliers and Haiku cache-read are estimates. Subscription plans are not billed per token."
 }

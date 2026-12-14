@@ -26,4 +26,6 @@ graph TD
   L --> a73d131a["S1 multi-Mach area-rule optimiser<br/>claude-sonnet-5-5<br/>13,352 out-tok · $0.33"]
   L --> a1b59982["I3 variable inlet geometry<br/>claude-sonnet-5-5<br/>18,147 out-tok · $0.37"]
   L --> a208812a["I4 inletlab CLI plots exports<br/>claude-haiku-5-5<br/>89,317 out-tok · $0.09"]
+  L --> aad8d2b7["F1 minimum-drag frontier<br/>claude-sonnet-5-5<br/>27,352 out-tok · $0.71"]
+  L --> a535775e["C1 inlet-airframe coupling<br/>claude-sonnet-5-5<br/>22,083 out-tok · $0.62"]
 ```

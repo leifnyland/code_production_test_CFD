@@ -543,3 +543,63 @@ timestamp,actor,task,role,model,input,cache_write_5m,cache_write_1h,cache_read,o
 2026-12-14T01:00:26.485Z,lead,orchestration,lead,claude-opus-5-5,4,0,770,129297,1050,666,Bash,0.053035
 2026-12-14T01:01:27.626Z,lead,orchestration,lead,claude-opus-5-5,2,0,1962,130067,1833,202,Bash,0.078377
 2026-12-14T01:01:44.799Z,lead,orchestration,lead,claude-opus-5-5,2,0,2658,132029,451,174,Bash,0.056698
+2026-12-14T01:01:48.570Z,lead,orchestration,lead,claude-opus-5-5,2,0,853,134687,497,34,Bash,0.043709
+2026-12-14T01:02:05.527Z,lead,orchestration,lead,claude-opus-5-5,2,0,645,135540,3002,807,Agent|Agent,0.092316
+2026-12-14T01:02:23.150Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,23635,0,0,134,0,Bash,0.060431
+2026-12-14T01:02:23.246Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,23646,0,0,181,0,Bash,0.060929
+2026-12-14T01:02:24.640Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,6044,0,23646,167,0,Bash,0.019149
+2026-12-14T01:02:25.066Z,lead,orchestration,lead,claude-opus-5-5,2,0,3817,136185,297,0,,0.063721
+2026-12-14T01:02:25.234Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,4505,0,23635,274,0,Bash,0.01637
+2026-12-14T01:02:25.629Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,11344,0,29690,409,32,Bash|Bash,0.035423
+2026-12-14T01:02:27.288Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,7967,0,28140,271,0,Bash,0.025445
+2026-12-14T01:02:29.272Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,16118,0,41034,465,155,Bash,0.049052
+2026-12-14T01:02:39.221Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,14021,0,36107,1706,1345,Bash,0.055727
+2026-12-14T01:02:39.810Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,6226,0,57152,1359,1088,Bash,0.034874
+2026-12-14T01:02:42.678Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,8725,0,50128,178,0,Bash,0.028609
+2026-12-14T01:02:49.543Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,2868,0,58853,928,748,Bash,0.022339
+2026-12-14T01:02:53.944Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,5213,0,63378,1960,1468,Bash,0.038974
+2026-12-14T01:03:05.951Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,2936,0,68591,1084,937,Bash,0.025043
+2026-12-14T01:03:08.621Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,3715,0,71527,2687,155,Bash,0.043314
+2026-12-14T01:03:18.113Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,5484,0,61721,3557,3314,Bash,0.055456
+2026-12-14T01:03:20.627Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,4866,0,67205,8193,86,Bash,0.10082
+2026-12-14T01:03:23.972Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,2751,0,75242,1325,215,Bash,0.027656
+2026-12-14T01:03:31.962Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,1469,0,77993,171,0,Bash,0.013186
+2026-12-14T01:03:33.777Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,430,0,79462,763,45,Bash,0.016655
+2026-12-14T01:03:49.121Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,778,0,79892,396,232,Bash,0.013898
+2026-12-14T01:03:50.594Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,644,0,80670,2943,0,Bash,0.039111
+2026-12-14T01:04:09.204Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,3022,0,81314,3246,449,Bash,0.04815
+2026-12-14T01:04:15.837Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,8485,0,72071,852,83,Bash,0.036944
+2026-12-14T01:04:25.181Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,4069,0,84336,2249,182,Bash,0.0411
+2026-12-14T01:04:34.093Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,1007,0,80556,841,483,Bash,0.018987
+2026-12-14T01:04:37.283Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,2720,0,88405,124,0,Bash,0.016885
+2026-12-14T01:04:38.750Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,1003,0,91125,575,87,Bash,0.017374
+2026-12-14T01:04:49.552Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,1065,0,81563,802,421,Bash,0.018843
+2026-12-14T01:04:52.918Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,993,0,92128,201,0,Bash,0.013709
+2026-12-14T01:04:54.567Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,241,0,93121,197,0,Bash,0.011889
+2026-12-14T01:05:03.669Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,868,0,82628,309,160,Bash,0.013527
+2026-12-14T01:05:05.323Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,330,0,93362,272,22,Bash,0.012885
+2026-12-14T01:05:06.537Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,643,0,83496,360,128,Bash,0.013561
+2026-12-14T01:05:07.439Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,323,0,93692,221,42,Bash,0.012391
+2026-12-14T01:05:19.756Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,463,0,84139,335,31,Bash,0.012925
+2026-12-14T01:05:35.729Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,540,0,84602,1149,297,Bash,0.021304
+2026-12-14T01:06:08.603Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,391,0,94015,387,0,Bash,0.014253
+2026-12-14T01:06:22.623Z,a535775eb091c2366,C1 inlet-airframe coupling,worker,claude-sonnet-5-5,2,703,0,94406,701,100,SubagentHandback,0.018212
+2026-12-14T01:06:27.266Z,lead,orchestration,lead,claude-opus-5-5,4,0,932,140299,622,50,Bash,0.047972
+2026-12-14T01:07:06.153Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,2017,0,85142,1496,763,Bash,0.028521
+2026-12-14T01:07:32.509Z,lead,orchestration,lead,claude-opus-5-5,2,0,1600,141231,133,70,,0.043714
+2026-12-14T01:08:42.492Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,2241,0,87159,1080,547,Bash,0.025122
+2026-12-14T01:11:46.988Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,1367,0,89400,1883,0,Bash,0.031192
+2026-12-14T01:13:59.086Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,1942,0,90767,253,94,Bash,0.016466
+2026-12-14T01:14:01.286Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,451,0,92709,162,0,Bash,0.012022
+2026-12-14T01:14:20.867Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,1118,0,93160,730,251,Bash,0.019415
+2026-12-14T01:14:43.837Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,746,0,94278,178,35,Monitor,0.013077
+2026-12-14T01:14:45.578Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,756,0,95024,137,0,Bash,0.012766
+2026-12-14T01:14:48.689Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,541,0,95780,390,0,Bash,0.014835
+2026-12-14T01:14:50.186Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,520,0,96321,414,53,Bash,0.015076
+2026-12-14T01:16:05.078Z,aad8d2b7f60bfbe8b,F1 minimum-drag frontier,worker,claude-sonnet-5-5,2,2371,0,96841,740,0,SubagentHandback,0.023016
+2026-12-14T01:16:11.391Z,lead,orchestration,lead,claude-opus-5-5,4,0,1208,142831,830,562,Bash,0.054846
+2026-12-14T01:16:14.769Z,lead,orchestration,lead,claude-opus-5-5,2,0,3417,144039,237,33,Bash,0.060892
+2026-12-14T01:16:17.748Z,lead,orchestration,lead,claude-opus-5-5,2,0,595,147456,173,0,Bash,0.037719
+2026-12-14T01:16:19.319Z,lead,orchestration,lead,claude-opus-5-5,2,0,188,148051,162,0,Bash,0.034362
+2026-12-14T01:16:20.550Z,lead,orchestration,lead,claude-opus-5-5,2,0,400,148239,839,47,Bash,0.049636
+2026-12-14T01:16:40.841Z,lead,orchestration,lead,claude-opus-5-5,2,0,1131,148639,1049,90,Bash,0.059764
