@@ -1,0 +1,15 @@
+# P350-PRO-S pitot (normal-shock) inlet, fixed geometry, no doors.
+# Lengths m, angles degrees.
+[aircraft]
+name = "P350 pitot"
+engine = "P350-PRO-S"
+altitude_m = 0.0
+
+[inlet]
+type = "pitot"
+lip_radius_m = 0.0274      # = size_capture_area at M 1.0 (MFR 1), about 0.0023 m^2
+centrebody_radius_m = 0.0
+
+[analysis]
+throat_ratio = 1.0
+diffuser_area_ratio = 2.0

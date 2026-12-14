@@ -29,3 +29,15 @@ Times are local (UTC−5), 2026-12-13. "→" marks a send-back to a worker.
 | 17:22 | T14 CLI/report/e2e launched in parallel (Sonnet) and committed: `sonicrc analyze` 4 s | Sonnet | |
 | 17:45 | T10 v2 committed: optimised wave drag 296 N @ apex 1.35 (v1 346 N, infeasible baseline 325 N) | Sonnet | |
 | 17:50 | Full gate + all slow tests green; PLAN complete (T1–T14) | lead | |
+| 18:10 | Human: install matplotlib, generate plots; first plots render | lead | |
+| 18:20 | Wave 5 launched: T15 engine (Sonnet), T16 OpenVSP reconcile (Sonnet), T18 plots (Haiku) | lead | |
+| 18:30 | T16: notes' 143 N = body-only Harris (ours 133 N); wing adds ~150 N; 39 N floor = max-area SH formula | Sonnet | external cross-check without OpenVSP installed |
+| 18:35 | T15: fixed-area nozzle → P350 M1 cycle thrust 387 → 227 N; multi-engine resolver | Sonnet | removed the optimistic-bound caveat |
+| 18:40 | Human doubts twin engines; lead orders honest packaging in T17 | human→lead→Sonnet | |
+| 18:50 | T17: twin P350 = 2.2× frontal area, 32.5 kg, worse margin → single engine only | Sonnet | human's intuition confirmed quantitatively |
+| 18:55 | Repo restructured: apps/sonicrc, apps/inletlab; root = swarm testbed (uv workspace) | lead | human request |
+| 19:00 | inletlab I1+I2 (Sonnet) in parallel; S1 multi-Mach optimiser (Sonnet) | lead | |
+| 19:15 | **→ I1 sent back**: cone detachment used wedge limit (bug in sonicrc T2 code, missed since T2) | lead→Sonnet | cross-app reuse exposed a latent bug |
+| 19:25 | I3 variable geometry: blow-in doors are the only worthwhile actuator | Sonnet | |
+| 19:35 | S1: multi-point body M1.0 wave 1099 → 302 N | Sonnet | |
+| 19:45 | I4 CLI; static-loss audit → open lip-suction double-count issue | Haiku | |
