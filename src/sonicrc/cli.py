@@ -101,6 +101,62 @@ def cmd_optimize(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_design(args: argparse.Namespace) -> int:
+    """Design loop: wing move, body optimisation, CG balance; writes TOML, HTML and markdown."""
+    from sonicrc.design.loop import design_point
+    from sonicrc.design.report import (
+        render_design_html,
+        render_design_markdown,
+        summary_lines,
+        write_plots,
+    )
+
+    ac = _load(args.config)
+    movable = tuple(args.movable.split(","))
+    res = design_point(
+        ac,
+        wing_apex=args.apex,
+        target_sm_mac=args.sm,
+        movable=movable,
+        mach=args.mach,
+        alt=args.alt,
+        optimise=not args.no_optimise,
+    )
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "design.toml").write_text(dump_aircraft(res.aircraft), encoding="utf-8")
+    files = write_plots(res, out / "plots")
+    (out / "report.md").write_text(render_design_markdown(res, files) + "\n", encoding="utf-8")
+    (out / "report.html").write_text(render_design_html(res, files), encoding="utf-8")
+    print("\n".join(summary_lines(res)))
+    print(f"design written to {out} (design.toml, report.html, report.md)")
+    return 0
+
+
+def _floats(text: str | None) -> list[float] | None:
+    return None if not text else [float(v) for v in text.split(",")]
+
+
+def cmd_trade(args: argparse.Namespace) -> int:
+    """Feasibility trade over engines, altitudes, wing areas and body radii; ranked table."""
+    from sonicrc.design.trade import format_rows, rows_to_csv, trade_map
+
+    ac = _load(args.config)
+    rows = trade_map(
+        ac,
+        [e.strip() for e in args.engines.split(",")],
+        _floats(args.alts) or [0.0],
+        _floats(args.areas),
+        _floats(args.rmax),
+        optimise_top=args.optimise_top,
+    )
+    print(format_rows(rows))
+    if args.out:
+        Path(args.out).write_text(rows_to_csv(rows), encoding="utf-8")
+        print(f"trade table written to {args.out}")
+    return 0
+
+
 def cmd_engines(_args: argparse.Namespace) -> int:
     """List the turbojet database with static and M1 SL thrust bands."""
     from sonicrc.propulsion.engine import net_thrust
@@ -254,6 +310,23 @@ def build_parser() -> argparse.ArgumentParser:
     o.add_argument("--mach", type=float, default=1.04)
     o.add_argument("--alt", type=float, default=0.0)
     o.add_argument("--sweep", help="comma-separated wing apex x [m] to sweep first")
+
+    d = add("design", cmd_design, "design loop: wing move, body optimisation, CG balance")
+    d.add_argument("--out", required=True, help="output directory")
+    d.add_argument("--apex", type=float, help="move the main wing apex to x [m]")
+    d.add_argument("--sm", type=float, default=0.10, help="target static margin / MAC")
+    d.add_argument("--movable", default="battery,avionics,fuel,ballast", help="item names")
+    d.add_argument("--mach", type=float, default=1.04)
+    d.add_argument("--alt", type=float, default=0.0)
+    d.add_argument("--no-optimise", action="store_true", help="skip the body optimisation")
+
+    t = add("trade", cmd_trade, "engine/altitude/size feasibility trade")
+    t.add_argument("--engines", required=True, help="comma-separated, e.g. P350-PRO-S,2xP400-PRO")
+    t.add_argument("--alts", default="0", help="comma-separated altitudes [m]")
+    t.add_argument("--areas", help="comma-separated wing areas [m^2]")
+    t.add_argument("--rmax", help="comma-separated max body radii [m]")
+    t.add_argument("--optimise-top", type=int, default=0, help="body-optimise the top N rows")
+    t.add_argument("--out", help="write CSV here")
 
     add("engines", cmd_engines, "list engine database", config=False)
 

@@ -235,3 +235,9 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
   local optima. v2: reformulate as convex QP in S(x) (drag quadratic in Fourier coeffs).
 - T14: `sonicrc analyze` 4 s; headline max level Mach 0.75–0.95, deficit at M1.0 108–726 N. Plot code untested (no matplotlib).
 - T10 v2: convex QP (60 nodes, linearised Mach-plane Jacobian, 2 re-linearisations). Optimised wave drag @M1.04 SL: apex 1.35→296 N, 1.45→365, 1.55→385, 1.65→323; floors 113–131 N. Remaining gap to floor is the exposed-wing hump over the engine envelope — body can't neck where the engine is.
+
+## Wave 5 — make it a design tool (2026-12-13, after v1)
+- [ ] T15 propulsion realism (Sonnet): fixed-area convergent nozzle in "cycle" model; multi-engine names ("2xP350-PRO-S").
+- [ ] T16 OpenVSP reconciliation (Sonnet): explain our 325 N / SH 85 N vs design-notes 143 N / 39 N at M1.04; docs/VALIDATION.md.
+- [ ] T17 design loop + trade map (Sonnet, after T15): `sonicrc design`, `sonicrc trade`, HTML report.
+- [ ] T18 plots (Haiku): planform/side view with CG/NP, drag breakdown, area compare, CFD field.
