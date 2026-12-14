@@ -1,6 +1,6 @@
 """Inlet-engine matching: demand vs supply, operating point, mode, installed thrust.
 
-External-compression results arrive as plain inputs (ExternalFlow): capture area, upstream
+External-compression results arrive as plain inputs (EntryConditions): capture area, upstream
 recovery, maximum mass-flow ratio and capture-plane Mach. The engine demand is
 sonicrc.propulsion.engine.net_thrust(..., inlet_recovery=r).mass_flow; supply is the smaller of
 the capture-limited flow (mfr_max rho V A_c) and the choked-throat flow. Modes (Seddon &
@@ -13,7 +13,7 @@ MFR < buzz limit (empirical, Dailey/Ferri order 0.7-0.8). SI units.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from scipy.optimize import brentq
@@ -43,7 +43,7 @@ _FLUX_STAR = math.sqrt(GAMMA / R_AIR) * (2.0 / (GAMMA + 1.0)) ** (
 
 
 @dataclass(frozen=True)
-class ExternalFlow:
+class EntryConditions:
     """External-compression result handed to the matcher (plain inputs, SI)."""
 
     recovery: float  # total-pressure recovery of the external system [-]
@@ -51,7 +51,7 @@ class ExternalFlow:
     mach_entry: float  # capture-plane Mach at that limit [-]
 
     @classmethod
-    def pitot(cls, cond: FlightCondition) -> ExternalFlow:
+    def pitot(cls, cond: FlightCondition) -> EntryConditions:
         """Pitot inlet: normal shock at the lip when supersonic, no capture limit if subsonic."""
         m = cond.mach
         if m <= 1.0:
@@ -122,7 +122,7 @@ def match(
     cond: FlightCondition,
     capture_area: float,
     diffuser: Diffuser,
-    external: ExternalFlow | None = None,
+    external: EntryConditions | None = None,
     buzz_mfr: float | None = None,
 ) -> OperatingPoint:
     """Solve the inlet/engine operating point (see module docstring for the modes)."""
@@ -130,7 +130,7 @@ def match(
         raise ValueError("matching requires mach > 0")
     if capture_area <= 0.0 or diffuser.throat_area > capture_area * (1 + 1e-9):
         raise ValueError("need 0 < throat_area <= capture_area")
-    ext = external or ExternalFlow.pitot(cond)
+    ext = external or EntryConditions.pitot(cond)
     bz = buzz_limit_mfr() if buzz_mfr is None else buzz_mfr
     p0e = ext.recovery * cond.p0
     t0 = cond.T0
@@ -186,17 +186,20 @@ def installed_thrust(
     cond: FlightCondition,
     capture_area: float,
     diffuser: Diffuser | None = None,
-    external: ExternalFlow | None = None,
+    external: EntryConditions | None = None,
     throat_ratio: float = 1.0,
     diffuser_area_ratio: float = 2.0,
     lip_suction_fraction: float = 0.0,
     cowl_max_area: float | None = None,
     buzz_mfr: float | None = None,
+    cowl_drag_in_airframe: bool = False,
 ) -> InstalledThrust:
     """Installed thrust [N] = net_thrust(recovery) - additive(+spillage) - cowl drag, and the point.
 
     Defaults: pitot external flow, conical 7 deg diffuser of throat = throat_ratio * capture,
-    cowl maximum area = engine frontal area (>= capture area).
+    cowl maximum area = engine frontal area (>= capture area). With ``cowl_drag_in_airframe`` the
+    cowl friction/wave terms are zeroed (the airframe drag already contains the nacelle); only
+    the additive/spillage drag is charged to the inlet.
     """
     if isinstance(engine, str):
         spec, count = resolve_engine(engine)
@@ -209,4 +212,6 @@ def installed_thrust(
     add = additive_drag(cond, capture_area, op.mass_flow, op.p0_entry, op.mach_entry)
     a_max = cowl_max_area if cowl_max_area is not None else math.pi / 4.0 * spec.diameter_m**2
     drag = cowl_drag_breakdown(cond, add, capture_area, a_max, lip_suction_fraction)
+    if cowl_drag_in_airframe:
+        drag = replace(drag, cowl_friction_N=0.0, cowl_pressure_N=0.0)
     return InstalledThrust(op.engine.thrust_N - drag.total_N, op.engine.thrust_N, drag, op)

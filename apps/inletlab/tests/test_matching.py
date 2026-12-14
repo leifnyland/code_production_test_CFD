@@ -16,7 +16,7 @@ from inletlab.drag import (
     lip_suction,
 )
 from inletlab.matching import (
-    ExternalFlow,
+    EntryConditions,
     installed_thrust,
     match,
     size_capture_area,
@@ -109,7 +109,7 @@ def test_throat_must_fit_capture() -> None:
 
 def test_external_inputs_are_plain_numbers() -> None:
     c = FlightCondition(1.2, 0.0)
-    ideal = ExternalFlow(recovery=0.999, mfr_max=1.0, mach_entry=0.8)
+    ideal = EntryConditions(recovery=0.999, mfr_max=1.0, mach_entry=0.8)
     p = installed_thrust(ENG, c, 1.2 * AC, external=ideal).point
     assert p.recovery < 0.999  # diffuser loss on top of the external recovery
     assert p.recovery > installed_thrust(ENG, c, 1.2 * AC).point.recovery
