@@ -41,3 +41,5 @@ Times are local (UTC−5), 2026-12-13. "→" marks a send-back to a worker.
 | 19:25 | I3 variable geometry: blow-in doors are the only worthwhile actuator | Sonnet | |
 | 19:35 | S1: multi-point body M1.0 wave 1099 → 302 N | Sonnet | |
 | 19:45 | I4 CLI; static-loss audit → open lip-suction double-count issue | Haiku | |
+| 20:05 | C1 lip-suction + coupling committed (static installed 255–325 N) | Sonnet | |
+| 20:20 | F1 frontier: friction dominates; P350 needs D/T≈1.1–1.9 closure; altitude helps; lead wired `sonicrc frontier` CLI | Sonnet/lead | key design finding |

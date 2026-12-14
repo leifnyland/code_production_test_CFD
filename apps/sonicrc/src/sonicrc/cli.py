@@ -172,6 +172,20 @@ def _floats(text: str | None) -> list[float] | None:
     return None if not text else [float(v) for v in text.split(",")]
 
 
+def cmd_frontier(args: argparse.Namespace) -> int:
+    """Minimum-drag airframe per engine/altitude and the thrust or drag change needed for M1."""
+    from sonicrc.design.frontier import format_frontier, thrust_frontier
+
+    engines = args.engines.split(",") if args.engines else None
+    alts = [float(a) for a in args.alts.split(",")]
+    rows = thrust_frontier(
+        engines, alts, mach=args.mach, optimise=not args.fast,
+        v_to_ms=args.v_to, cl_max=args.cl_max,
+    )  # fmt: skip
+    print(format_frontier(rows))
+    return 0
+
+
 def cmd_trade(args: argparse.Namespace) -> int:
     """Feasibility trade over engines, altitudes, wing areas and body radii; ranked table."""
     from sonicrc.design.trade import format_rows, rows_to_csv, trade_map
@@ -382,6 +396,14 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--out", help="write CSV here")
 
     add("engines", cmd_engines, "list engine database", config=False)
+
+    f = add("frontier", cmd_frontier, "minimum-drag airframe vs thrust at M1", config=False)
+    f.add_argument("--engines", help="comma-separated (default: all in database)")
+    f.add_argument("--alts", default="0,1500,3000,5000", help="altitudes [m]")
+    f.add_argument("--mach", type=float, default=1.0)
+    f.add_argument("--v-to", type=float, default=30.0, help="take-off/landing speed [m/s]")
+    f.add_argument("--cl-max", type=float, default=0.8, help="usable CL_max at take-off")
+    f.add_argument("--fast", action="store_true", help="skip per-candidate body optimisation")
 
     m = add("mission", cmd_mission, "thrust-vs-drag band, max Mach, deficit")
     m.add_argument("--alt", type=float, default=0.0)

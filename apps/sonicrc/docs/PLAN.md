@@ -241,3 +241,11 @@ Files: `cli.py`, `report/markdown.py`, `report/plots.py`, `tests/test_cli.py`,
 - [x] T16 OpenVSP reconciliation (Sonnet): explain our 325 N / SH 85 N vs design-notes 143 N / 39 N at M1.04; docs/VALIDATION.md.
 - [x] T17 design loop + trade map (Sonnet, after T15): `sonicrc design`, `sonicrc trade`, HTML report.
 - [x] T18 plots (Haiku): planform/side view with CG/NP, drag breakdown, area compare, CFD field.
+
+## Wave 6 (2026-12-13)
+- [x] S1 multi-Mach area-rule optimisation: M1.0 wave 1099 → 302 N on the apex-1.35 design.
+- [x] C1 inlet coupling: `inletlab couple` → `--thrust-table` installed thrust; baseline max Mach 0.79–0.80.
+- [x] F1 frontier (`sonicrc frontier`): min-drag airframe per engine/alt. P350, V_to 30 m/s: best 5000 m,
+  D/T 1.66. V_to 41 m/s (baseline wing): D/T 1.90 SL / 1.59 1500 m / 1.35 3000 m / ~1.09 5000 m.
+  Friction dominates; closing needs reheat +35–90 % or large laminar fraction. P400/SW220 worse
+  (heavier/larger) — to be re-checked against real P400 dimensions.
