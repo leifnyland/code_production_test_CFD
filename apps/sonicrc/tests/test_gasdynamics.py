@@ -8,6 +8,7 @@ import pytest
 
 from sonicrc.core.gasdynamics import (
     area_ratio,
+    cone_max_half_angle,
     isentropic_p_ratio,
     isentropic_rho_ratio,
     isentropic_t_ratio,
@@ -139,9 +140,30 @@ def test_taylor_maccoll_cone10_m2() -> None:
 
 
 def test_taylor_maccoll_rejects_detached_cone() -> None:
-    """Cone half-angle above max attached-shock deflection is rejected."""
+    """Cone half-angle above the max attached cone angle is rejected."""
     with pytest.raises(ValueError):
-        taylor_maccoll(2.0, math.radians(30.0))
+        taylor_maccoll(2.0, math.radians(45.0))
+    taylor_maccoll(2.0, math.radians(30.0))  # attached for a cone (wedge max is 23 deg)
+
+
+def test_cone_max_half_angle() -> None:
+    """Max attached cone angle: ~40.7 deg at M2 (NACA 1135), far above the wedge limit."""
+    assert math.degrees(cone_max_half_angle(2.0)) == pytest.approx(40.7, abs=0.3)
+    assert cone_max_half_angle(1.3) > oblique_shock_max_deflection(1.3)
+    assert cone_max_half_angle(1.2) < cone_max_half_angle(1.4) < cone_max_half_angle(3.0)
+    taylor_maccoll(1.3, math.radians(20.0))
+    with pytest.raises(ValueError):
+        cone_max_half_angle(1.0)
+
+
+def test_taylor_maccoll_speed() -> None:
+    import time
+
+    taylor_maccoll(2.0, math.radians(10.0))
+    t0 = time.perf_counter()
+    for _ in range(5):
+        taylor_maccoll(2.0, math.radians(12.0))
+    assert (time.perf_counter() - t0) / 5 < 0.05
 
 
 def test_pitot_recovery() -> None:

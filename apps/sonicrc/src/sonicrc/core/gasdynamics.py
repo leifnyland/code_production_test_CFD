@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -194,7 +195,7 @@ class ConeFlow:
     surface_velocity: float  # nondimensional, by a0 (stagnation sound speed)
 
 
-def _tm_rhs(theta: float, y: ArrayF, gamma: float) -> list[float]:
+def tm_rhs(theta: float, y: ArrayF, gamma: float) -> list[float]:
     """Taylor-Maccoll ODE: y = [V_r, V_theta], velocities nondimensional by a0."""
     vr = float(y[0])
     vt = float(y[1])
@@ -204,8 +205,8 @@ def _tm_rhs(theta: float, y: ArrayF, gamma: float) -> list[float]:
     return [vt, w]
 
 
-def _shock_state(
-    mach1: float, beta: float, gamma: float
+def cone_shock_state(
+    mach1: float, beta: float, gamma: float = GAMMA
 ) -> tuple[float, float, float, float]:
     """Post-shock (V_r, V_theta, a2^2, p2/p1) at theta = beta, nondim by a0.
 
@@ -227,23 +228,64 @@ def _shock_state(
     return vr, vt, a2sq, p2_p1
 
 
-def _cone_integrate(
-    beta: float, theta_c: float, mach1: float, gamma: float
-) -> tuple[float, float, float]:
-    """Integrate Taylor-Maccoll from shock to surface; return (V_theta_surf, V_r_surf, a2sq)."""
-    vr0, vt0, a2sq, _ = _shock_state(mach1, beta, gamma)
+_tm_rhs = tm_rhs  # backwards-compatible private aliases
+_shock_state = cone_shock_state
+
+
+def _vt_zero(theta: float, y: ArrayF, gamma: float) -> float:
+    return float(y[1])
+
+
+_vt_zero.terminal = True  # type: ignore[attr-defined]
+
+
+def _cone_surface(mach1: float, beta: float, gamma: float) -> tuple[float, float, float]:
+    """Integrate TM from the shock inward to V_theta = 0: (cone angle, V_r, a2^2 post-shock).
+
+    Returns nan angle if V_theta never vanishes (shock angle too small/invalid).
+    """
+    vr0, vt0, a2sq, _ = cone_shock_state(mach1, beta, gamma)
     sol = solve_ivp(
-        _tm_rhs,
-        (beta, theta_c),
+        tm_rhs,
+        (beta, 1e-3),
         np.array([vr0, vt0]),
         args=(gamma,),
-        method="DOP853",
-        rtol=1e-11,
-        atol=1e-13,
+        method="RK45",
+        events=_vt_zero,
+        rtol=1e-9,
+        atol=1e-11,
     )
-    if not sol.success:
+    if not sol.success or len(sol.t_events[0]) == 0:
         return math.nan, math.nan, a2sq
-    return float(sol.y[1, -1]), float(sol.y[0, -1]), a2sq
+    return float(sol.t_events[0][0]), float(sol.y_events[0][0][0]), a2sq
+
+
+@lru_cache(maxsize=256)
+def _cone_peak(mach1: float, gamma: float) -> tuple[float, float]:
+    """(shock angle, cone half-angle) [rad] at the maximum attached cone angle."""
+    mu = math.asin(1.0 / mach1)
+
+    def f(b: float) -> float:
+        v = _cone_surface(mach1, b, gamma)[0]
+        return -v if math.isfinite(v) else 0.0
+
+    grid = np.linspace(mu + 1e-4, 0.5 * math.pi - 1e-3, 25)
+    vals = [f(float(b)) for b in grid]
+    k = int(np.argmin(vals))
+    lo = float(grid[max(k - 1, 0)])
+    hi = float(grid[min(k + 1, len(grid) - 1)])
+    res = minimize_scalar(f, bounds=(lo, hi), method="bounded", options={"xatol": 1e-9})
+    return float(res.x), float(-res.fun)
+
+
+def cone_max_half_angle(mach1: float, gamma: float = GAMMA) -> float:
+    """Maximum cone half-angle [rad] with an attached conical shock at Mach ``mach1`` > 1.
+
+    NACA 1135: ~12-13 deg at M1.2, ~17 deg at M1.3, ~40 deg at M2.
+    """
+    if mach1 <= 1.0:
+        raise ValueError(f"cone shock requires M1 > 1, got {mach1}")
+    return _cone_peak(float(mach1), float(gamma))[1]
 
 
 def taylor_maccoll(mach1: float, cone_half_angle: float, gamma: float = GAMMA) -> ConeFlow:
@@ -251,34 +293,30 @@ def taylor_maccoll(mach1: float, cone_half_angle: float, gamma: float = GAMMA) -
 
     Args:
         mach1: freestream Mach [-], > 1.
-        cone_half_angle: cone half angle [rad], must be below the max deflection.
+        cone_half_angle: cone half angle [rad], must be below ``cone_max_half_angle``.
     """
     if mach1 <= 1.0:
         raise ValueError(f"Taylor-Maccoll requires M1 > 1, got {mach1}")
     if cone_half_angle <= 0.0:
         raise ValueError(f"cone half angle must be > 0, got {cone_half_angle}")
     mu = math.asin(1.0 / mach1)
-    beta_m, theta_max = _max_deflection_point(mach1, gamma)
+    beta_pk, theta_max = _cone_peak(float(mach1), float(gamma))
     if cone_half_angle >= theta_max:
-        raise ValueError("cone half angle exceeds maximum attached-shock deflection")
+        raise ValueError(
+            f"cone half angle {math.degrees(cone_half_angle):.2f} deg exceeds max attached "
+            f"{math.degrees(theta_max):.2f} deg at M1={mach1}"
+        )
 
     def resid(beta: float) -> float:
-        return _cone_integrate(beta, cone_half_angle, mach1, gamma)[0]
+        return _cone_surface(mach1, beta, gamma)[0] - cone_half_angle
 
-    # Scan the weak branch for the first sign change of V_theta at the surface.
-    grid = np.linspace(mu + 1e-6, beta_m, 120)
-    vals = [resid(float(b)) for b in grid]
-    root = None
-    for i in range(len(grid) - 1):
-        f0, f1 = vals[i], vals[i + 1]
-        if math.isfinite(f0) and math.isfinite(f1) and f0 * f1 < 0.0:
-            root = float(brentq(resid, float(grid[i]), float(grid[i + 1]), xtol=1e-13))
-            break
-    if root is None:
-        raise RuntimeError("Taylor-Maccoll shock angle not bracketed")
+    lo = mu * (1.0 + 1e-9)
+    if not math.isfinite(resid(lo)):
+        lo = mu + 1e-6
+    root = float(brentq(resid, lo, beta_pk, xtol=1e-12, rtol=1e-12))
 
-    _, vr_s, a2sq = _cone_integrate(root, cone_half_angle, mach1, gamma)
-    _, _, _, p2_p1 = _shock_state(mach1, root, gamma)
+    _, vr_s, a2sq = _cone_surface(mach1, root, gamma)
+    _, _, _, p2_p1 = cone_shock_state(mach1, root, gamma)
     a_s_sq = 1.0 - 0.5 * (gamma - 1.0) * vr_s * vr_s
     surface_mach = vr_s / math.sqrt(a_s_sq)
     # Isentropic expansion from post-shock state to the surface; p_inf = p2 / p2_p1.
